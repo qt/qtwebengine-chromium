@@ -1,0 +1,66 @@
+import("//build/config/sysroot.gni")
+import("//build/toolchain/win/toolchain.gni")
+
+if (is_clang) {
+  _cl = "clang-cl.exe"
+} else {
+  _cl = "cl.exe"
+}
+
+foreach(_cpu,
+        [
+          "x64",
+          "x86",
+          "arm64",
+        ]) {
+  msvc_toolchain(_cpu) {
+    cl = _cl
+    environment = "environment.$_cpu"
+    toolchain_args = {
+      current_os = "win"
+      current_cpu = _cpu
+      is_clang = is_clang
+      use_clang_coverage = false
+    }
+  }
+}
+
+foreach(_cpu,
+        [
+          "x64",
+          "arm64",
+        ]) {
+  # TODO: drop it after clean up breakpad, remove upload symbols executable
+  msvc_system_allocator_toolchain("${_cpu}_host_with_system_allocator") {
+    cl = _cl
+    environment = "environment.$_cpu"
+    toolchain_args = {
+      current_os = "win"
+      current_cpu = _cpu
+      is_clang = is_clang
+      use_clang_coverage = false
+    }
+  }
+
+  msvc_system_allocator_toolchain("${_cpu}_with_system_allocator") {
+    cl = _cl
+    environment = "environment.$_cpu"
+    toolchain_args = {
+      current_os = "win"
+      current_cpu = _cpu
+      is_clang = is_clang
+      use_clang_coverage = false
+    }
+  }
+
+  msvc_rust_host_build_tools_toolchain("${_cpu}_for_rust_host_build_tools") {
+    cl = _cl
+    environment = "environment.$_cpu"
+    toolchain_args = {
+      current_os = "win"
+      current_cpu = _cpu
+      is_clang = is_clang
+      use_clang_coverage = false
+    }
+  }
+}
