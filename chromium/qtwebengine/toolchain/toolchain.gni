@@ -1,0 +1,28 @@
+# Build arguments describing the compilers configured by cmake
+
+declare_args() {
+
+  # Target compiler, used by //qtwebengine/toolchain/gcc:target.
+  qtwebengine_target_cc = ""
+  qtwebengine_target_cxx = ""
+  qtwebengine_target_ld = ""
+  qtwebengine_target_ar = ""
+  qtwebengine_target_nm = ""
+  qtwebengine_target_extra_cflags = ""
+  qtwebengine_target_extra_cppflags = ""
+
+  # Host compiler, used by //qtwebengine/toolchain/gcc:host and :v8.
+  qtwebengine_host_cc = ""
+  qtwebengine_host_cxx = ""
+  qtwebengine_host_ld = ""
+  qtwebengine_host_ar = ""
+  qtwebengine_host_nm = ""
+  qtwebengine_host_extra_cflags = ""
+  qtwebengine_host_extra_cppflags = ""
+  qtwebengine_host_is_clang = false
+  qtwebengine_host_is_mingw = false
+
+  # Host side cpu of the v8 snapshot toolchain. It has to match the bitness
+  # of target_cpu (note it can differ from host_cpu).
+  qtwebengine_v8_cpu = ""
+}

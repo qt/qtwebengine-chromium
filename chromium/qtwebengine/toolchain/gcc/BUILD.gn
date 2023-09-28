@@ -1,0 +1,60 @@
+import("//build/toolchain/gcc_toolchain.gni")
+import("//qtwebengine/toolchain/toolchain.gni")
+
+if (qtwebengine_target_cc != "") {
+  gcc_toolchain("target") {
+    cc = qtwebengine_target_cc
+    cxx = qtwebengine_target_cxx
+    ld = qtwebengine_target_ld
+    ar = qtwebengine_target_ar
+    nm = qtwebengine_target_nm
+    extra_cflags = qtwebengine_target_extra_cflags
+    extra_cppflags = qtwebengine_target_extra_cppflags
+
+    toolchain_args = {
+      current_os = target_os
+      current_cpu = target_cpu
+    }
+  }
+}
+
+if (qtwebengine_host_cc != "") {
+  gcc_toolchain("host") {
+    cc = qtwebengine_host_cc
+    cxx = qtwebengine_host_cxx
+    ld = qtwebengine_host_ld
+    ar = qtwebengine_host_ar
+    nm = qtwebengine_host_nm
+    extra_cflags = qtwebengine_host_extra_cflags
+    extra_cppflags = qtwebengine_host_extra_cppflags
+
+    toolchain_args = {
+      current_os = host_os
+      current_cpu = host_cpu
+      is_clang = qtwebengine_host_is_clang
+      is_mingw = qtwebengine_host_is_mingw
+      use_gold = false
+    }
+  }
+
+  if (qtwebengine_v8_cpu != "") {
+    gcc_toolchain("v8") {
+      cc = qtwebengine_host_cc
+      cxx = qtwebengine_host_cxx
+      ld = qtwebengine_host_ld
+      ar = qtwebengine_host_ar
+      nm = qtwebengine_host_nm
+      extra_cflags = qtwebengine_host_extra_cflags
+      extra_cppflags = qtwebengine_host_extra_cppflags
+
+      toolchain_args = {
+        current_os = host_os
+        current_cpu = qtwebengine_v8_cpu
+        v8_current_cpu = target_cpu
+        is_clang = qtwebengine_host_is_clang
+        is_mingw = qtwebengine_host_is_mingw
+        use_gold = false
+      }
+    }
+  }
+}
