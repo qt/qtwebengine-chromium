@@ -135,6 +135,9 @@ class CORE_EXPORT WebPagePopupImpl final : public WebPagePopup,
       const display::ScreenInfos& screen_infos,
       PagePopupClient*);
 
+  // The element which created this popup.
+  Element& OwnerElement();
+
  private:
   // WidgetBaseClient overrides:
   void OnCommitRequested() override;

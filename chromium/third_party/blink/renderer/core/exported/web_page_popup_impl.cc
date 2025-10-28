@@ -1101,6 +1101,11 @@ WebPagePopupImpl::AllocateNewLayerTreeFrameSink() {
   return nullptr;
 }
 
+Element& WebPagePopupImpl::OwnerElement() {
+  CHECK(popup_client_);
+  return popup_client_->OwnerElement();
+}
+
 // WebPagePopup ----------------------------------------------------------------
 
 WebPagePopupImpl* WebPagePopupImpl::Create(
