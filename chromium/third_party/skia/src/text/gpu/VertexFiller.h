@@ -68,12 +68,7 @@ public:
                              SubRunAllocator *alloc,
                              FillerType fillerType);
 
-    static std::optional<VertexFiller> MakeFromBuffer(SkReadBuffer &buffer,
-                                                      SubRunAllocator *alloc);
-
     int unflattenSize() const { return fLeftTop.size_bytes(); }
-
-    void flatten(SkWriteBuffer &buffer) const;
 
     // These are only available if the Ganesh backend is compiled in (see GaneshVertexFiller.cpp)
     size_t vertexStride(const SkMatrix &matrix) const;
@@ -106,6 +101,14 @@ public:
     bool isLCD() const;
 
     int count() const { return SkCount(fLeftTop); }
+
+    // Taken as parts from the refactor of the backend in
+    // https://skia-review.googlesource.com/c/skia/+/1121037,
+    // which would have been too much to entirely backport.
+    SkSpan<const SkPoint> topLefts() const { return fLeftTop; }
+    bool canDrawDirect() const { return fCanDrawDirect; }
+
+    const SkMatrix& creationMatrix() const { return fCreationMatrix; }
 
     SkMatrix viewDifference(const SkMatrix &positionMatrix) const;
 

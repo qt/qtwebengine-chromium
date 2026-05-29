@@ -68,6 +68,18 @@ public:
     // the sub runs.
     int unflattenSize() const { return GlyphVectorSize(fGlyphs.size()); }
 
+    int glyphCount() const { return SkCount(fGlyphs); }
+
+    // Only valid before packedGlyphIDToGlyph() has replaced the packed glyph IDs with Glyph*.
+    SkPackedGlyphID getPackedGlyphID(int index) const {
+        SkASSERT(index >= 0 && index < this->glyphCount());
+        SkASSERT(fTextStrike == nullptr);
+        return fGlyphs[index].packedGlyphID;
+    }
+
+    SkStrikePromise& strikePromise() { return fStrikePromise; }
+    const SkStrikePromise& strikePromise() const { return fStrikePromise; }
+
     void packedGlyphIDToGlyph(StrikeCache* cache, skgpu::MaskFormat);
 
     static size_t GlyphVectorSize(size_t count) {

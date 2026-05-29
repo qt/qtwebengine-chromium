@@ -125,6 +125,10 @@ public:
             , fGlyphs{std::move(glyphs)} {}
     ~AtlasSubRun() override = default;
 
+    static bool IsBigEnough(const SkMatrix& matrix) {
+        return matrix.getMaxScale() >= 1.f;
+    }
+
     SkSpan<const Glyph*> glyphs() const { return fGlyphs.glyphs(); }
     int glyphCount() const { return SkCount(fGlyphs.glyphs()); }
     skgpu::MaskFormat maskFormat() const { return fVertexFiller.grMaskType(); }
@@ -263,9 +267,6 @@ private:
     const SkMatrix fInitialPositionMatrix;
     SubRunList fSubRuns;
 };
-
-// Returns the empty span if there is a problem reading the positions.
-SkSpan<SkPoint> MakePointsFromBuffer(SkReadBuffer&, SubRunAllocator*);
 
 }  // namespace sktext::gpu
 
