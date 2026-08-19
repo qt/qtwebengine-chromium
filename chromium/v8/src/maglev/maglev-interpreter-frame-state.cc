@@ -430,8 +430,8 @@ void MergePointInterpreterFrameState::set_is_resumable_loop(Graph* graph) {
 
 // static
 MergePointInterpreterFrameState* MergePointInterpreterFrameState::NewForLoop(
-    const InterpreterFrameState& start_state, Graph* graph,
-    const MaglevCompilationUnit& info, int merge_offset, int predecessor_count,
+    Graph* graph, const MaglevCompilationUnit& info, int merge_offset,
+    int predecessor_count,
     const compiler::BytecodeLivenessState* liveness,
     const compiler::LoopInfo* loop_info, bool has_been_peeled) {
   MergePointInterpreterFrameState* state =
@@ -456,8 +456,11 @@ MergePointInterpreterFrameState* MergePointInterpreterFrameState::NewForLoop(
         if (assignments.ContainsParameter(reg.ToParameterIndex())) {
           entry = state->NewLoopPhi(info.zone(), reg);
         } else if (state->is_resumable_loop()) {
-          // Copy initial values out of the start state.
-          entry = start_state.get(reg);
+          // Copy initial values out of the graph parameters. The loop merge
+          // state is created lazily, when the graph builder reaches the loop
+          // header, at which point the interpreter frame no longer holds the
+          // initial values.
+          entry = graph->parameters()[reg.ToParameterIndex()];
           // Initialise the alternatives list for this value.
           new (&state->per_predecessor_alternatives_[i]) Alternatives::List();
           DCHECK(entry->Is<InitialValue>());

@@ -914,8 +914,7 @@ class MergePointInterpreterFrameState {
       const compiler::BytecodeLivenessState* liveness);
 
   static MergePointInterpreterFrameState* NewForLoop(
-      const InterpreterFrameState& start_state, Graph* graph,
-      const MaglevCompilationUnit& info, int merge_offset,
+      Graph* graph, const MaglevCompilationUnit& info, int merge_offset,
       int predecessor_count, const compiler::BytecodeLivenessState* liveness,
       const compiler::LoopInfo* loop_info, bool has_been_peeled = false);
 
@@ -1073,13 +1072,6 @@ class MergePointInterpreterFrameState {
     // merged yet.
     DCHECK_IMPLIES(is_loop(), predecessor_count_ > 0);
     return is_loop() && predecessors_so_far_ < predecessor_count_;
-  }
-
-  bool is_unmerged_unreachable_loop() const {
-    // If there is only one predecessor, and it's not set, then this is a loop
-    // merge with no forward control flow entering it.
-    return is_unmerged_loop() && !is_resumable_loop() &&
-           predecessor_count_ == 1 && predecessors_so_far_ == 0;
   }
 
   bool IsUnreachableByForwardEdge() const;

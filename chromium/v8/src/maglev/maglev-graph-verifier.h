@@ -32,6 +32,7 @@ class MaglevGraphVerifier {
     // Check Ids are unique.
     CHECK(!seen_[block->id()]);
     seen_[block->id()] = true;
+    VerifyPredecessors(block);
     return BlockProcessResult::kContinue;
   }
   void PostPhiProcessing() {}
@@ -53,6 +54,24 @@ class MaglevGraphVerifier {
   }
 
  private:
+  // A loop header has exactly one forward edge and the back-edge, and phi
+  // arity matches the predecessor count.
+  void VerifyPredecessors(BasicBlock* block) {
+    if (block->is_loop()) {
+      CHECK_GE(block->predecessor_count(), 1);
+      CHECK_LE(block->predecessor_count(), 2);
+      CHECK_IMPLIES(block->predecessor_count() == 1,
+                    block->state()->is_resumable_loop() ||
+                        block->state()->IsUnreachable());
+      CHECK(block->backedge_predecessor()->control_node()->Is<JumpLoop>());
+    }
+    if (block->has_phi()) {
+      for (Phi* phi : *block->phis()) {
+        CHECK_EQ(phi->input_count(), block->predecessor_count());
+      }
+    }
+  }
+
   MaglevGraphLabeller* graph_labeller_ = nullptr;
   std::vector<bool> seen_;
 };
