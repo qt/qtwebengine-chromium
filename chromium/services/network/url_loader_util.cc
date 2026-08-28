@@ -187,66 +187,6 @@ bool WebPoliciesAllowCredentials(
   return false;
 }
 
-bool ShouldForceIgnoreSiteForCookies(
-    const ResourceRequest& request,
-    const cors::OriginAccessList& origin_access_list) {
-  // Ignore site for cookies in requests from an initiator covered by the
-  // same-origin-policy exclusions in `origin_access_list_` (typically requests
-  // initiated by Chrome Extensions).
-  if (request.request_initiator.has_value() &&
-      cors::OriginAccessList::AccessState::kAllowed ==
-          origin_access_list.CheckAccessState(request.request_initiator.value(),
-                                              request.url)) {
-    return true;
-  }
-
-  // Convert `site_for_cookies` into an origin (an opaque origin if
-  // `net::SiteForCookies::IsNull()` returns true).
-  //
-  // Note that `site_for_cookies` is a _site_ rather than an _origin_, but for
-  // Chrome Extensions the _site_ and _origin_ of a host are the same extension
-  // id.  Thanks to this, for Chrome Extensions, we can pass a _site_ into
-  // OriginAccessChecks (which normally expect an _origin_).
-  url::Origin site_origin =
-      url::Origin::Create(request.site_for_cookies.RepresentativeUrl());
-
-  // If `site_for_cookies` represents an origin that is granted access to the
-  // initiator and the target by `origin_access_list_` (typically such
-  // `site_for_cookies` represents a Chrome Extension), then we also should
-  // force ignoring of site for cookies if the initiator and the target are
-  // same-site.
-  //
-  // Ideally we would walk up the frame tree and check that each ancestor is
-  // first-party to the main frame (treating the `origin_access_list_`
-  // exceptions as "first-party").  But walking up the tree is not possible in
-  // //services/network and so we make do with just checking the direct
-  // initiator of the request.
-  //
-  // We also check same-siteness between the initiator and the requested URL,
-  // because setting `force_ignore_site_for_cookies` to true causes Strict
-  // cookies to be attached, and having the initiator be same-site to the
-  // request URL is a requirement for Strict cookies (see
-  // net::cookie_util::ComputeSameSiteContext).
-  if (!site_origin.opaque() && request.request_initiator.has_value()) {
-    bool site_can_access_target =
-        cors::OriginAccessList::AccessState::kAllowed ==
-        origin_access_list.CheckAccessState(site_origin, request.url);
-    bool site_can_access_initiator =
-        cors::OriginAccessList::AccessState::kAllowed ==
-        origin_access_list.CheckAccessState(
-            site_origin, request.request_initiator->GetURL());
-    net::SiteForCookies site_of_initiator =
-        net::SiteForCookies::FromOrigin(request.request_initiator.value());
-    bool are_initiator_and_target_same_site =
-        site_of_initiator.IsFirstParty(request.url);
-    if (site_can_access_initiator && site_can_access_target &&
-        are_initiator_and_target_same_site) {
-      return true;
-    }
-  }
-
-  return false;
-}
 
 // A subclass of net::UploadBytesElementReader which owns
 // ResourceRequestBody.
@@ -294,6 +234,89 @@ class FileElementReader : public net::UploadFileElementReader {
 };
 
 }  // namespace
+
+bool ShouldForceIgnoreSiteForCookies(
+    const std::vector<GURL>& url_chain,
+    const std::optional<url::Origin>& request_initiator,
+    const net::SiteForCookies& site_for_cookies,
+    const cors::OriginAccessList& origin_access_list) {
+  if (url_chain.empty()) {
+    return false;
+  }
+
+  // This decision may be queried again after a redirect. One authorization
+  // path must cover every hop so a request cannot gain or retain the SameSite
+  // bypass across an origin access boundary.
+
+  // Ignore site for cookies in requests from an initiator covered by the
+  // same-origin-policy exclusions in `origin_access_list` (typically requests
+  // initiated by Chrome Extensions).
+  if (request_initiator.has_value()) {
+    bool initiator_can_access_entire_chain = true;
+    for (const GURL& url : url_chain) {
+      if (cors::OriginAccessList::AccessState::kAllowed !=
+          origin_access_list.CheckAccessState(request_initiator.value(), url)) {
+        initiator_can_access_entire_chain = false;
+        break;
+      }
+    }
+    if (initiator_can_access_entire_chain) {
+      return true;
+    }
+  }
+
+  // Convert `site_for_cookies` into an origin (an opaque origin if
+  // `net::SiteForCookies::IsNull()` returns true).
+  //
+  // Note that `site_for_cookies` is a _site_ rather than an _origin_, but for
+  // Chrome Extensions the _site_ and _origin_ of a host are the same extension
+  // id.  Thanks to this, for Chrome Extensions, we can pass a _site_ into
+  // OriginAccessChecks (which normally expect an _origin_).
+  url::Origin site_origin =
+      url::Origin::Create(site_for_cookies.RepresentativeUrl());
+
+  // If `site_for_cookies` represents an origin (typically a Chrome Extension),
+  // it can force ignoring of site for cookies only if `origin_access_list`
+  // grants it access to the initiator and every URL in `url_chain`. The
+  // initiator must also be same-site to every URL in the chain. All URLs must
+  // pass this path; permissions from the two paths must not be combined across
+  // redirect hops.
+  //
+  // Ideally we would walk up the frame tree and check that each ancestor is
+  // first-party to the main frame (treating the `origin_access_list`
+  // exceptions as "first-party").  But walking up the tree is not possible in
+  // //services/network and so we make do with just checking the direct
+  // initiator of the request.
+  //
+  // We also check that the initiator is same-site to every URL in the chain,
+  // because setting `force_ignore_site_for_cookies` to true causes Strict
+  // cookies to be attached, and this is a requirement for Strict cookies (see
+  // net::cookie_util::ComputeSameSiteContext).
+  if (!site_origin.opaque() && request_initiator.has_value()) {
+    bool site_can_access_initiator =
+        cors::OriginAccessList::AccessState::kAllowed ==
+        origin_access_list.CheckAccessState(site_origin,
+                                            request_initiator->GetURL());
+    if (site_can_access_initiator) {
+      net::SiteForCookies site_of_initiator =
+          net::SiteForCookies::FromOrigin(request_initiator.value());
+      for (const GURL& url : url_chain) {
+        bool site_can_access_target =
+            cors::OriginAccessList::AccessState::kAllowed ==
+            origin_access_list.CheckAccessState(site_origin, url);
+        bool are_initiator_and_target_same_site =
+            site_of_initiator.IsFirstParty(url);
+        if (!site_can_access_target || !are_initiator_and_target_same_site) {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
+  return false;
+}
+
 
 // Returns if `request` is fetch upload request with a streaming body.
 bool HasFetchStreamingUploadBody(const ResourceRequest& request) {
@@ -568,8 +591,17 @@ void ConfigureUrlRequest(const ResourceRequest& request,
                          SharedResourceChecker& shared_resource_checker) {
   url_request.set_method(request.method);
   url_request.set_site_for_cookies(request.site_for_cookies);
-  url_request.set_force_ignore_site_for_cookies(
-      ShouldForceIgnoreSiteForCookies(request, origin_access_list));
+  // The final entry of the URL chain is always the request URL (see
+  // net::URLRequest::SetURLChain()).
+  std::vector<GURL> url_chain;
+  if (request.navigation_redirect_chain.size() > 1) {
+    url_chain.assign(request.navigation_redirect_chain.begin(),
+                     request.navigation_redirect_chain.end() - 1);
+  }
+  url_chain.push_back(request.url);
+  url_request.set_force_ignore_site_for_cookies(ShouldForceIgnoreSiteForCookies(
+      url_chain, request.request_initiator, request.site_for_cookies,
+      origin_access_list));
   if (!request.navigation_redirect_chain.empty()) {
     DCHECK_EQ(request.mode, mojom::RequestMode::kNavigate);
     url_request.SetURLChain(request.navigation_redirect_chain);

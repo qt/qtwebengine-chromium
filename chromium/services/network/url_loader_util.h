@@ -26,9 +26,16 @@ namespace base {
 class SequencedTaskRunner;
 }  // namespace  base
 
+class GURL;
+
+namespace url {
+class Origin;
+}  // namespace url
+
 namespace net {
 class HttpRequestHeaders;
 class HttpResponseInfo;
+class SiteForCookies;
 class UploadDataStream;
 class URLRequest;
 }  // namespace  net
@@ -135,6 +142,18 @@ const mojom::ClientSecurityState* SelectClientSecurityState(
     const mojom::ClientSecurityState*
         url_loader_factory_params_client_security_state,
     const mojom::ClientSecurityState* trusted_params_client_security_state);
+
+// Returns true if the site for cookies should be ignored to allow cookies to
+// be sent. This applies the origin access and same-site checks to every URL in
+// `url_chain` using one consistent authorization path, typically allowing
+// extensions to send cookies to cross-origin targets. Returns false for an
+// empty chain.
+COMPONENT_EXPORT(NETWORK_SERVICE)
+bool ShouldForceIgnoreSiteForCookies(
+    const std::vector<GURL>& url_chain,
+    const std::optional<url::Origin>& request_initiator,
+    const net::SiteForCookies& site_for_cookies,
+    const cors::OriginAccessList& origin_access_list);
 
 // Constructs a mojom::URLResponseHead based on the state of a
 // net::URLRequest and additional context provided by the URLLoader.

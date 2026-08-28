@@ -936,6 +936,17 @@ void URLLoader::OnReceivedRedirect(net::URLRequest* url_request,
   DCHECK(!deferred_redirect_url_);
   deferred_redirect_url_ = std::make_unique<GURL>(redirect_info.new_url);
 
+  // Re-evaluate the SameSite bypass for the redirect target. A request must
+  // not retain it after crossing an origin access boundary.
+  if (url_request_->force_ignore_site_for_cookies()) {
+    std::vector<GURL> url_chain = url_request_->url_chain();
+    url_chain.push_back(redirect_info.new_url);
+    url_request_->set_force_ignore_site_for_cookies(
+        url_loader_util::ShouldForceIgnoreSiteForCookies(
+            url_chain, url_request_->initiator(),
+            redirect_info.new_site_for_cookies, *origin_access_list_));
+  }
+
   TRACE_EVENT("loading", "URLLoader::OnReceivedRedirect",
               net::NetLogWithSourceToFlow(url_request_->net_log()), "new_url",
               deferred_redirect_url_);
