@@ -161,7 +161,7 @@ class V8_EXPORT_PRIVATE WriteBarrier final {
   static void GenerationalBarrierSlow(Tagged<HeapObject> object, Address slot,
                                       Tagged<HeapObject> value);
   static inline void GenerationalBarrierForCppHeapPointer(
-      Tagged<CppHeapPointerWrapperObjectT> host, void* value);
+      Heap* heap, Tagged<CppHeapPointerWrapperObjectT> host, void* value);
 
   static void SharedSlow(Tagged<TrustedObject> host, ProtectedPointerSlot slot,
                          Tagged<TrustedObject> value);
