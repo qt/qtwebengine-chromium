@@ -153,6 +153,7 @@ class FramebufferGL : public FramebufferImpl
 
     GLuint mFramebufferID;
     bool mHasEmulatedAlphaAttachment;
+    bool mHasSyncedAttachments;
     gl::DrawBufferMask mAppliedEnabledDrawBuffers;
 };
 
