@@ -59,7 +59,7 @@ PerformanceEntryType PerformanceContainerTiming::EntryTypeEnum() const {
 }
 
 Element* PerformanceContainerTiming::lastPaintedElement() const {
-  return Performance::CanExposeNode(last_painted_element_)
+  return Performance::CanExposeNode(last_painted_element_, source())
              ? last_painted_element_
              : nullptr;
 }

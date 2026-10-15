@@ -240,9 +240,13 @@ WebInputEventResult MouseEventManager::DispatchMouseEvent(
           mouse_event.FromTouch() ? MouseEvent::kFromTouch
                                   : MouseEvent::kRealOrIndistinguishable,
           mouse_event.menu_source_type);
-      if (frame_ && frame_->DomWindow()) {
+      // Attribute the event timing to the target node's frame rather than
+      // `frame_` (the local root), which may differ for same-process
+      // subframe targets.
+      LocalFrame* target_frame = target_node->GetDocument().GetFrame();
+      if (target_frame && target_frame->DomWindow()) {
         event_timing =
-            EventTiming::TryCreate(frame_->DomWindow(), *event, target);
+            EventTiming::TryCreate(target_frame->DomWindow(), *event, target);
       }
       if (should_dispatch) {
         input_event_result = event_handling_util::ToWebInputEventResult(
@@ -258,9 +262,13 @@ WebInputEventResult MouseEventManager::DispatchMouseEvent(
           mouse_event.FromTouch() ? MouseEvent::kFromTouch
                                   : MouseEvent::kRealOrIndistinguishable,
           mouse_event.menu_source_type);
-      if (frame_ && frame_->DomWindow()) {
+      // Attribute the event timing to the target node's frame rather than
+      // `frame_` (the local root), which may differ for same-process
+      // subframe targets.
+      LocalFrame* target_frame = target_node->GetDocument().GetFrame();
+      if (target_frame && target_frame->DomWindow()) {
         event_timing =
-            EventTiming::TryCreate(frame_->DomWindow(), *event, target);
+            EventTiming::TryCreate(target_frame->DomWindow(), *event, target);
       }
       if (should_dispatch) {
         input_event_result = event_handling_util::ToWebInputEventResult(

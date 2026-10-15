@@ -591,7 +591,8 @@ LayoutShift::AttributionList LayoutShiftTracker::CreateAttributionList() const {
     list.push_back(LayoutShiftAttribution::Create(
         DOMNodeIds::NodeForId(att.node_id),
         DOMRectReadOnly::FromRect(att.old_visual_rect),
-        DOMRectReadOnly::FromRect(att.new_visual_rect)));
+        DOMRectReadOnly::FromRect(att.new_visual_rect),
+        frame_view_->GetFrame().DomWindow()));
   }
   return list;
 }

@@ -161,10 +161,16 @@ WebInputEventResult PointerEventManager::DispatchPointerEvent(
   bool should_filter = ShouldFilterEvent(pointer_event);
   // We are about to dispatch this event. It has to be trusted at this point.
   pointer_event->SetTrusted(true);
+  // Attribute the event timing to the target node's frame rather than
+  // `frame_` (the local root), which may differ for same-process subframe
+  // targets.
+  Node* target_node = target->ToNode();
+  LocalFrame* target_frame =
+      target_node ? target_node->GetDocument().GetFrame() : nullptr;
   std::optional<EventTiming> event_timing;
-  if (frame_ && frame_->DomWindow()) {
-    event_timing =
-        EventTiming::TryCreate(frame_->DomWindow(), *pointer_event, target);
+  if (target_frame && target_frame->DomWindow()) {
+    event_timing = EventTiming::TryCreate(target_frame->DomWindow(),
+                                          *pointer_event, target);
   }
 
   if (event_type == event_type_names::kPointerdown ||
@@ -177,7 +183,7 @@ WebInputEventResult PointerEventManager::DispatchPointerEvent(
     }
   }
 
-  if (Node* target_node = target->ToNode()) {
+  if (target_node) {
     if (event_type == event_type_names::kPointerdown ||
         event_type == event_type_names::kPointerup) {
       // Per spec, run the popover light dismiss actions first, which will take
