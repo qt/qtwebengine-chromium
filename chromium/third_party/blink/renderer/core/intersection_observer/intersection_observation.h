@@ -59,6 +59,9 @@ class CORE_EXPORT IntersectionObservation final
     kPostLayoutDeliveryOnly = 1 << 6,
     // Corresponding to LocalFrameView::kScrollAndVisibilityOnly.
     kScrollAndVisibilityOnly = 1 << 7,
+    // Document geometry is stale due to throttling and we should issue a "not
+    // intersecting" notification if we were previously intersecting.
+    kStaleGeometry = 1 << 8,
   };
 
   IntersectionObservation(IntersectionObserver&, Element&);

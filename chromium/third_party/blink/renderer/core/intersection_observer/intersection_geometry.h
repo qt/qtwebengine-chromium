@@ -57,6 +57,10 @@ class CORE_EXPORT IntersectionGeometry {
 
     // These flags to expose extra information of occluded state
     kShouldExposeOccluderNodeId = 1 << 12,
+
+    // Document geometry is stale due to throttling; skip geometry computation
+    // and report "not intersecting". Passed to the constructor.
+    kStaleGeometry = 1 << 13,
   };
 
   struct RootGeometry {

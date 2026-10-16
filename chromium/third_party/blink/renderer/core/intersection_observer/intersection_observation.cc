@@ -234,6 +234,9 @@ unsigned IntersectionObservation::GetIntersectionGeometryFlags(
   if (compute_flags & kScrollAndVisibilityOnly) {
     geometry_flags |= IntersectionGeometry::kScrollAndVisibilityOnly;
   }
+  if (compute_flags & kStaleGeometry) {
+    geometry_flags |= IntersectionGeometry::kStaleGeometry;
+  }
   return geometry_flags;
 }
 
