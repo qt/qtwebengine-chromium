@@ -990,6 +990,15 @@
                 "Issue a two-step clear with distinct values during robust resource init to prevent value-collision driver clear-dedup elision on invalidate."
             ],
             "issue": "http://crbug.com/550489336"
+        },
+        {
+            "name": "finish_before_same_texture_copy",
+            "category": "Workarounds",
+            "description": [
+                "Force a finish before copying from a framebuffer whose read attachment is the ",
+                "destination texture to work around driver bugs."
+            ],
+            "issue": "https://crbug.com/552672183"
         }
     ]
 }

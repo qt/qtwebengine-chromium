@@ -172,6 +172,7 @@ enum class Feature
     ExposeES32ForTesting,
     ExposeNonConformantExtensionsAndVersions,
     FinishBeforeBlitFramebufferMultiAttachment,
+    FinishBeforeSameTextureCopy,
     FinishDoesNotCauseQueriesToBeAvailable,
     FlushAfterEndingTransformFeedback,
     FlushAfterStreamVertexData,
