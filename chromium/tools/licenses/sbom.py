@@ -562,17 +562,15 @@ def CreateSbomText(targets_and_metadatas, writer_type, package_id: str, doc_name
   doc_name = package_id
 
   def make_pkg_name(s):
-    return 'QtWebEngine-Chromium-' + package_id + '-' + s
+    return 'Qt' + package_id + '-Chromium-' + s
 
   root_pkg = ExtendedPackage(make_pkg_name("Internal-Components"), root_license, {})
   writer = writer_type(root, root_pkg, link_prefix, doc_name, doc_namespace)
 
+  # All dependencies of all GN targets are added directly to the root package
   already_added_packages = dict()
   for top_level_target, metadatas in targets_and_metadatas:
-
     assert top_level_target[0] == ':'
-    top_level_pkg_id = writer.add_package(ExtendedPackage(make_pkg_name(top_level_target[1:]), root_license, {}))
-    writer.add_dependency(writer.root_package_id, top_level_pkg_id)
 
     for directory in sorted(metadatas):
       dir_metadata = metadatas[directory]
@@ -585,10 +583,12 @@ def CreateSbomText(targets_and_metadatas, writer_type, package_id: str, doc_name
 
         child_pkg_name = make_pkg_name(dep_metadata.pop('Name'))
         child_pkg_key = directory + ':' + child_pkg_name
-        if child_pkg_key not in already_added_packages:
-          child_pkg_id = writer.add_package(ExtendedPackage(child_pkg_name, license_file, dep_metadata))
-          already_added_packages[child_pkg_key] = child_pkg_id
-        writer.add_dependency(top_level_pkg_id, already_added_packages[child_pkg_key])
+        # Libraries used by several GN targets are listed only once
+        if child_pkg_key in already_added_packages:
+          continue
+        child_pkg_id = writer.add_package(ExtendedPackage(child_pkg_name, license_file, dep_metadata))
+        already_added_packages[child_pkg_key] = child_pkg_id
+        writer.add_dependency(writer.root_package_id, child_pkg_id)
 
   # Manually add GN package
   gn_license = os.path.join(os.path.dirname(ROOT), 'gn', 'LICENSE')
