@@ -1221,6 +1221,8 @@ class MODULES_EXPORT AXObjectCacheImpl : public AXObjectCacheBase {
   wtf_size_t max_pending_updates_ = 1UL << 16;
   bool tree_updates_paused_ = false;
 
+  bool in_remove_subtree_ = false;
+
   // This will flip to true when we initiate the process of sending AX data to
   // the browser, and will flip back to false once we receive back an ACK.
   bool serialization_in_flight_ = false;

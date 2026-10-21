@@ -1866,6 +1866,10 @@ void AXObjectCacheImpl::Remove(AXID ax_id, bool notify_parent) {
 #if AX_FAIL_FAST_BUILD()
   DCHECK(!nodes_requiring_cache_update_.Contains(ax_id));
 #endif
+  if (!in_remove_subtree_ && relation_cache_ &&
+      lifecycle_.StateAllowsImmediateTreeUpdates() && !IsDisposing()) {
+    relation_cache_->RestorePendingParents();
+  }
 }
 
 void AXObjectCacheImpl::Remove(LayoutObject* layout_object,
@@ -2022,11 +2026,19 @@ void AXObjectCacheImpl::RemoveIncludedSubtree(AXObject* object,
     return;
   }
 
-  for (const auto& ax_child : object->CachedChildrenIncludingIgnored()) {
-    RemoveIncludedSubtree(ax_child, /* remove_root */ true);
+  {
+    base::AutoReset<bool> in_remove_subtree(&in_remove_subtree_, true);
+    for (const auto& ax_child : object->CachedChildrenIncludingIgnored()) {
+      RemoveIncludedSubtree(ax_child, /*remove_root=*/true);
+    }
+    if (remove_root) {
+      Remove(object, /*notify_parent=*/false);
+    }
   }
-  if (remove_root) {
-    Remove(object, /* notify_parent */ false);
+
+  if (!in_remove_subtree_ && relation_cache_ &&
+      lifecycle_.StateAllowsImmediateTreeUpdates()) {
+    relation_cache_->RestorePendingParents();
   }
 }
 
@@ -2054,9 +2066,17 @@ void AXObjectCacheImpl::RemoveSubtree(const Node* node) {
 void AXObjectCacheImpl::RemoveSubtree(const Node* node,
                                       bool remove_root,
                                       bool notify_parent) {
-  HashSet<AXID> removing_subtree_axids;
-  RemoveSubtreeInternal(node, remove_root, notify_parent,
-                        removing_subtree_axids);
+  {
+    base::AutoReset<bool> in_remove_subtree(&in_remove_subtree_, true);
+    HashSet<AXID> removing_subtree_axids;
+    RemoveSubtreeInternal(node, remove_root, notify_parent,
+                          removing_subtree_axids);
+  }
+
+  if (!in_remove_subtree_ && relation_cache_ &&
+      lifecycle_.StateAllowsImmediateTreeUpdates()) {
+    relation_cache_->RestorePendingParents();
+  }
 }
 
 void AXObjectCacheImpl::RemoveSubtreeInternal(
@@ -3569,6 +3589,7 @@ bool AXObjectCacheImpl::CommitAXUpdates(Document& document, bool force) {
         MarkDocumentDirtyWithCleanLayout();
         mark_all_dirty_ = false;
       }
+      relation_cache_->ProcessUpdatesWithCleanLayout();
 
       CHECK(tree_update_callback_queue_main_.empty());
       CHECK(tree_update_callback_queue_popup_.empty());
@@ -5678,6 +5699,9 @@ void AXObjectCacheImpl::RestoreParentOrPruneWithCleanLayout(Node* child_node) {
       // Mark the parent dirty so it picks up this child on next update.
       if (parent) {
         ChildrenChangedWithCleanLayout(parent);
+        if (!parent->IsDetached() && !parent->IsMissingParent()) {
+          parent->UpdateChildrenIfNecessary();
+        }
       }
       return;
     }
