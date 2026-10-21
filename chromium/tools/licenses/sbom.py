@@ -53,6 +53,17 @@ PACKAGES_TO_OVERRIDE_LICENSE_FILE_WITH_ID = [
     'unicode-ident',
 ]
 
+UNKNOWN_VERSION_VALUES = ['', 'n/a', 'na', 'none', 'unknown', 'deps', '0']
+
+UPSTREAM_GIT_TO_PURL = {
+    'git://source.ffmpeg.org/ffmpeg.git': 'pkg:github/ffmpeg/ffmpeg',
+}
+
+URL_HOST_TO_PURL_TYPE = {
+    'github.com': 'github',
+    'bitbucket.org': 'bitbucket',
+}
+
 # Command to find the first "Baseline" git commit in src/3rdparty
 FIND_BASELINE_COMMIT_GIT_COMMAND = \
   ['git', 'rev-list', '-n1', '--first-parent', '--grep=^BASELINE: Update Chromium', 'HEAD', '--', '.']
@@ -123,18 +134,32 @@ class ExtendedSpdxJsonWriter(spdx_writer._SPDXJSONWriter):
       if metadata_name in pkg.extra_metadata:
         pkg_content[json_name] = pkg.extra_metadata[metadata_name]
 
+    external_refs = []
     # Add non CPE 2.2/2.3 info as a comment, since it is not all in the correct format
     if 'CpeSpdxType' in pkg.extra_metadata:
-      pkg_content['externalRefs'] = [ {
+      external_refs.append({
         'referenceCategory': 'SECURITY',
         'referenceType' : pkg.extra_metadata['CpeSpdxType'],
         'referenceLocator':  pkg.extra_metadata['CpeString']
-      } ]
+      })
     elif 'CpeComment' in pkg.extra_metadata:
       comment = pkg.extra_metadata['CpeComment']
       if 'comment' in pkg_content:
         comment = pkg_content['comment'] + '\n' + comment
       pkg_content['comment'] = comment
+
+    if 'Purl' in pkg.extra_metadata:
+      external_refs.append({
+        'referenceCategory': 'PACKAGE-MANAGER',
+        'referenceType' : 'purl',
+        'referenceLocator':  pkg.extra_metadata['Purl']
+      })
+    if external_refs:
+      pkg_content['externalRefs'] = external_refs
+
+    if 'VcsUrl' in pkg.extra_metadata and 'UpstreamCommit' in pkg.extra_metadata:
+      pkg_content['downloadLocation'] = \
+          'git+' + pkg.extra_metadata['VcsUrl'] + '@' + pkg.extra_metadata['UpstreamCommit']
 
     self.content['packages'].append(pkg_content)
     if need_to_add_license:
@@ -264,11 +289,26 @@ class _CdxJsonWriter():
 
     if 'Version' in pkg.extra_metadata:
       pkg_content['version'] = pkg.extra_metadata['Version']
+    external_references = []
     if 'URL' in pkg.extra_metadata:
-      url = pkg.extra_metadata['URL']
-      pkg_content['externalReferences'] = [ { 'url': url, 'type': 'website' } ]
+      external_references.append({ 'url': pkg.extra_metadata['URL'], 'type': 'website' })
+    if 'VcsUrl' in pkg.extra_metadata:
+      external_references.append({ 'url': pkg.extra_metadata['VcsUrl'], 'type': 'vcs' })
+    if external_references:
+      pkg_content['externalReferences'] = external_references
     if 'CpeString' in pkg.extra_metadata:
       pkg_content['cpe'] = pkg.extra_metadata['CpeString']
+    if 'Purl' in pkg.extra_metadata:
+      pkg_content['purl'] = pkg.extra_metadata['Purl']
+
+    pedigree = {}
+    if 'Purl' in pkg.extra_metadata:
+      pedigree['ancestors'] = [ {
+          'type': 'library',
+          'name': pkg.name,
+          'version': pkg.extra_metadata['Purl'].rpartition('@')[2],
+          'purl': pkg.extra_metadata['Purl'],
+      } ]
 
     pedigree_notes = []
     if 'Comment' in pkg.extra_metadata:
@@ -279,7 +319,9 @@ class _CdxJsonWriter():
       pedigree_notes.append(pkg.extra_metadata['CpeComment'])
 
     if pedigree_notes:
-      pkg_content['pedigree'] = { 'notes': '\n'.join(pedigree_notes) }
+      pedigree['notes'] = '\n'.join(pedigree_notes)
+    if pedigree:
+      pkg_content['pedigree'] = pedigree
 
     self.content['components'].append(pkg_content)
 
@@ -367,18 +409,78 @@ def CleanupCpeMetadata(dep_metadata):
   if not cpe_prefix:
     return
 
+  cpe_version_index = None
   if cpe_prefix.startswith('cpe:2.3:'):
     dep_metadata['CpeSpdxType'] = 'cpe23Type'
     dep_metadata['CpeString'] = cpe_prefix
+    cpe_version_index = 5
   elif cpe_prefix.startswith('cpe:/'):
     dep_metadata['CpeSpdxType'] = 'cpe22Type'
     dep_metadata['CpeString'] = cpe_prefix
+    cpe_version_index = 4
   elif cpe_prefix == 'unknown':
     dep_metadata['CpeComment'] = "Chromium authors declared this package to have an unknown CPE"
   else:
     assert False, f'Invalid cpe value: {cpe_prefix}'
     dep_metadata['CpeComment'] = (
         "Chromium authors declared this package to have the CPE prefix '%s'" % cpe)
+
+  # Use the CPE version when the package has no usable version
+  if cpe_version_index is None:
+    return
+  cpe_parts = cpe_prefix.split(':')
+  if len(cpe_parts) <= cpe_version_index:
+    return
+  cpe_version = cpe_parts[cpe_version_index]
+  if cpe_version in ('', '*', '-'):
+    return
+  if dep_metadata.get('Version', '').lower() in UNKNOWN_VERSION_VALUES:
+    dep_metadata['Version'] = cpe_version
+
+
+def CleanupUpstreamMetadata(dep_metadata):
+  upstream_git = dep_metadata.pop('Upstream Git', None)
+  if upstream_git:
+    dep_metadata['VcsUrl'] = upstream_git
+
+  last_upstream_merge = dep_metadata.pop('Last Upstream Merge', None)
+  if not last_upstream_merge:
+    return
+  upstream_commit = last_upstream_merge.split(',')[0].strip()
+  if not re.fullmatch('[0-9a-fA-F]{7,40}', upstream_commit):
+    logger.warning("Ignoring invalid 'Last Upstream Merge' value for package %s: %s"
+                   % (dep_metadata['Name'], last_upstream_merge))
+    return
+
+  dep_metadata['UpstreamCommit'] = upstream_commit
+  if dep_metadata.get('Version', '').lower() in UNKNOWN_VERSION_VALUES:
+    dep_metadata['Version'] = upstream_commit
+  if upstream_git in UPSTREAM_GIT_TO_PURL:
+    dep_metadata['Purl'] = UPSTREAM_GIT_TO_PURL[upstream_git] + '@' + upstream_commit
+
+
+def GetPurlFromUrl(url, version):
+  match = re.match(r'https?://(?:www\.)?([^/]+)/([^/]+)/([^/#?]+)', url)
+  if not match or match.group(1).lower() not in URL_HOST_TO_PURL_TYPE:
+    return None
+  purl_type = URL_HOST_TO_PURL_TYPE[match.group(1).lower()]
+  namespace = match.group(2).lower()
+  name = match.group(3).lower().removesuffix('.git')
+  return f'pkg:{purl_type}/{namespace}/{name}@{version}'
+
+
+def CleanupRevisionMetadata(dep_metadata):
+  revision = dep_metadata.pop('Revision', '')
+  if not re.fullmatch('[0-9a-fA-F]{7,40}', revision):
+    # For example 'DEPS' or 'N/A'
+    return
+  if dep_metadata.get('Version', '').lower() not in UNKNOWN_VERSION_VALUES:
+    return
+
+  dep_metadata['Version'] = revision
+  purl = GetPurlFromUrl(dep_metadata.get('URL', ''), revision)
+  if purl and 'Purl' not in dep_metadata:
+    dep_metadata['Purl'] = purl
 
 
 def IsChromiumSubmoduleGitHistoryAvailable():
@@ -394,7 +496,9 @@ def IsChromiumSubmoduleGitHistoryAvailable():
 
 
 def GetTargetMetadatas(gn_binary: str, gn_out_dir: str, gn_target: str):
-  optional_keys = list(CHROMIUM_TO_SPDX_KEY.keys()) + ['Short Name', 'CPEPrefix']
+  optional_keys = list(CHROMIUM_TO_SPDX_KEY.keys()) + ['Short Name', 'CPEPrefix',
+                                                       'Last Upstream Merge', 'Upstream Git',
+                                                       'Revision']
 
   prev_cwd = os.getcwd()
   os.chdir(gn_out_dir)
@@ -426,6 +530,8 @@ def GetTargetMetadatas(gn_binary: str, gn_out_dir: str, gn_target: str):
       for dep_metadata in dir_metadata:
         CleanupLicenseMetadata(dep_metadata)
         CleanupCpeMetadata(dep_metadata)
+        CleanupUpstreamMetadata(dep_metadata)
+        CleanupRevisionMetadata(dep_metadata)
 
         if git_revision_info:
           dep_metadata['Source Info'] = git_revision_info
