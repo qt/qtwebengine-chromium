@@ -415,6 +415,8 @@ class AutofillAgent : public content::RenderFrameObserver,
   // Hides any currently showing Autofill popup.
   void HidePopup();
 
+  gfx::Rect GetCaretBounds() const;
+
   // Returns an approximation of the submitted form. The candidates are:
   // - `provisionally_saved_form_` , because it may be the last-known complete
   //   state of the form (i.e., the form or some fields in the form may have

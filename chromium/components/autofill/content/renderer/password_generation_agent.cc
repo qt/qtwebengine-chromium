@@ -507,8 +507,7 @@ void PasswordGenerationAgent::FoundFormEligibleForGeneration(
 
 void PasswordGenerationAgent::TriggeredGeneratePassword(
     TriggeredGeneratePasswordCallback callback) {
-  if (auto* frame = unsafe_render_frame();
-      frame && SetUpTriggeredGeneration()) {
+  if (unsafe_render_frame() && SetUpTriggeredGeneration()) {
     LogMessage(Logger::STRING_GENERATION_RENDERER_SHOW_GENERATION_POPUP);
     auto [current_generation_item, auto_protect] =
         current_generation_item_.GetAndProtect();
@@ -520,9 +519,13 @@ void PasswordGenerationAgent::TriggeredGeneratePassword(
         current_generation_item->generation_element_
             .FormControlType()  // nocheck
         == FCT::kInputPassword;
+    gfx::Rect bounds =
+        current_generation_item->generation_element_.BoundsInWidget();
+    if (content::RenderFrame* render_frame = unsafe_render_frame()) {
+      bounds = render_frame->ConvertViewportToWindow(bounds);
+    }
     password_generation::PasswordGenerationUIData password_generation_ui_data(
-        gfx::RectF(frame->ConvertViewportToWindow(
-            current_generation_item->generation_element_.BoundsInWidget())),
+        gfx::RectF(bounds),
         current_generation_item->generation_element_.MaxLength(),
         current_generation_item->generation_element_.NameForAutofill().Utf16(),
         form_util::GetFieldRendererId(
@@ -802,12 +805,16 @@ void PasswordGenerationAgent::AutomaticGenerationAvailable() {
       current_generation_item->generation_element_
           .FormControlType()  // nocheck
       == FCT::kInputPassword;
-  if (!unsafe_render_frame() || !unsafe_driver()) {
+  gfx::Rect bounds =
+      current_generation_item->generation_element_.BoundsInWidget();
+  if (content::RenderFrame* render_frame = unsafe_render_frame()) {
+    bounds = render_frame->ConvertViewportToWindow(bounds);
+  }
+  if (!unsafe_driver()) {
     return;
   }
   password_generation::PasswordGenerationUIData password_generation_ui_data(
-      gfx::RectF(unsafe_render_frame()->ConvertViewportToWindow(
-          current_generation_item->generation_element_.BoundsInWidget())),
+      gfx::RectF(bounds),
       current_generation_item->generation_element_.MaxLength(),
       current_generation_item->generation_element_.NameForAutofill().Utf16(),
       form_util::GetFieldRendererId(
@@ -828,14 +835,17 @@ void PasswordGenerationAgent::ShowEditingPopup(
   auto [current_generation_item, auto_protect] =
       current_generation_item_.GetAndProtect();
 
-  if (!unsafe_render_frame()) {
-    return;
+  gfx::Rect bounds =
+      current_generation_item->generation_element_.BoundsInWidget();
+  if (content::RenderFrame* frame = unsafe_render_frame()) {
+    bounds = frame->ConvertViewportToWindow(bounds);
   }
-  gfx::RectF bounding_box(unsafe_render_frame()->ConvertViewportToWindow(
-      current_generation_item->generation_element_.BoundsInWidget()));
+  gfx::RectF bounding_box(bounds);
 
   std::optional<FormData> form_data = CreateFormDataToPresave(form_cache);
-  DCHECK(form_data);
+  if (!form_data) {
+    return;
+  }
 
   FieldRendererId generation_element_renderer_id =
       form_util::GetFieldRendererId(

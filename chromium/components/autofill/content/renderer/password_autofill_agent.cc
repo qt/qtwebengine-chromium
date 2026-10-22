@@ -1265,10 +1265,14 @@ PasswordAutofillAgent::CreateSuggestionRequest(
   const size_t password_field_index =
       GetIndexOfElement(form_and_field->first, password_element);
 
+  gfx::Rect bounds = user_input.BoundsInWidget();
+  if (content::RenderFrame* render_frame = unsafe_render_frame()) {
+    bounds = render_frame->ConvertViewportToWindow(bounds);
+  }
+
   return PasswordSuggestionRequest(
       TriggeringField(*form_and_field->second, trigger_source, typed_username,
-                      gfx::RectF(unsafe_render_frame()->ConvertViewportToWindow(
-                          user_input.BoundsInWidget()))),
+                      gfx::RectF(bounds)),
       std::move(form_and_field->first), username_field_index,
       password_field_index);
 }
