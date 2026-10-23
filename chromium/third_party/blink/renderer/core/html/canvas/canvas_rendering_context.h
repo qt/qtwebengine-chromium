@@ -332,6 +332,7 @@ class CORE_EXPORT CanvasRenderingContext
 
   void Trace(Visitor*) const override;
   virtual void Stop() = 0;
+  virtual void Dispose();
 
   virtual IdentifiableToken IdentifiableTextToken() const {
     // Token representing no bytes.
@@ -360,8 +361,6 @@ class CORE_EXPORT CanvasRenderingContext
   CanvasRenderingContext(CanvasRenderingContextHost*,
                          const CanvasContextCreationAttributesCore&,
                          CanvasRenderingAPI);
-
-  virtual void Dispose();
 
   bool IsDrawElementEligible(Element* element,
                              const String& func_name,
