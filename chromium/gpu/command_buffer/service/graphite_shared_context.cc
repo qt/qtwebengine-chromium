@@ -251,9 +251,11 @@ bool GraphiteSharedContext::InsertRecordingImpl(
   // to a corrupted cached shader blob.
   if (insert_status ==
       skgpu::graphite::InsertStatus::kAsyncShaderCompilesFailed) {
-    GpuProcessShmCount::ScopedIncrement use_shader_cache(
-        use_shader_cache_shm_count_);
-    CHECK(simulating_insert_failure);
+    if (!IsContextLost()) {
+      GpuProcessShmCount::ScopedIncrement use_shader_cache(
+          use_shader_cache_shm_count_);
+      CHECK(simulating_insert_failure);
+    }
   } else if (insert_status ==
              skgpu::graphite::InsertStatus::kOutOfOrderRecording) {
     if (delegate_) {
@@ -266,7 +268,8 @@ bool GraphiteSharedContext::InsertRecordingImpl(
   // All other failure modes are recoverable in the sense that future recordings
   // will be rendered correctly, so merely return a boolean here so that callers
   // can log the error.
-  return insert_status == skgpu::graphite::InsertStatus::kSuccess;
+  return insert_status == skgpu::graphite::InsertStatus::kSuccess &&
+         !IsContextLost();
 }
 
 void GraphiteSharedContext::submit(skgpu::graphite::SyncToCpu syncToCpu) {
