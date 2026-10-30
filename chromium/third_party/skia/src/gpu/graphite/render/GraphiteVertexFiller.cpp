@@ -20,6 +20,7 @@
 #include "src/text/gpu/VertexFiller.h"
 
 #include <cstdint>
+#include <optional>
 #include <tuple>
 
 namespace sktext::gpu {
@@ -61,29 +62,20 @@ using Transform = skgpu::graphite::Transform;
 std::tuple<Rect, Transform> VertexFiller::boundsAndDeviceMatrix(const Transform& localToDevice,
                                                                 SkPoint drawOrigin,
                                                                 bool supportBilerpAtlas) const {
-    // The baked-in matrix differs from the current localToDevice by a translation if the
-    // upper 2x2 remains the same, and there's no perspective. Since there's no projection,
-    // Z is irrelevant, so it's okay that fCreationMatrix is an SkMatrix and has
-    // discarded the 3rd row/col, and can ignore those values in localToDevice.
-    const SkM44& positionMatrix = localToDevice.matrix();
-    const bool compatibleMatrix = positionMatrix.rc(0,0) == fCreationMatrix.rc(0, 0) &&
-                                  positionMatrix.rc(0,1) == fCreationMatrix.rc(0, 1) &&
-                                  positionMatrix.rc(1,0) == fCreationMatrix.rc(1, 0) &&
-                                  positionMatrix.rc(1,1) == fCreationMatrix.rc(1, 1) &&
-                                  localToDevice.type() != Transform::Type::kPerspective &&
-                                  !fCreationMatrix.hasPerspective();
+    // Compute the positionMatrix exactly as it was computed when the glyphs were created, so
+    // that drawing with an unchanged matrix yields a zero offset. The baked-in matrix differs from
+    // the current positionMatrix by a translation if the upper 2x2 remains the same, and there's
+    // no perspective. Since there's no projection, Z is irrelevant, so it's okay that
+    // fCreationMatrix is an SkMatrix and has discarded the 3rd row/col, and can ignore those
+    // values in localToDevice.
+    SkMatrix positionMatrix = localToDevice;
+    positionMatrix.preTranslate(drawOrigin.x(), drawOrigin.y());
 
-    if (compatibleMatrix) {
-        const SkV4 mappedOrigin = positionMatrix.map(drawOrigin.x(), drawOrigin.y(), 0.f, 1.f);
-        const SkV2 offset = {mappedOrigin.x - fCreationMatrix.getTranslateX(),
-                             mappedOrigin.y - fCreationMatrix.getTranslateY()};
-        if (SkScalarIsInt(offset.x) && SkScalarIsInt(offset.y)) {
-            // The offset is an integer (but make sure), which means the generated mask can be
-            // accessed without changing how texels would be sampled.
-            return {Rect(fCreationBounds),
-                    Transform(SkM44::Translate(SkScalarRoundToInt(offset.x),
-                                               SkScalarRoundToInt(offset.y)))};
-        }
+    if (auto [directDrawCompatible, offset] = CanUseDirect(fCreationMatrix, positionMatrix);
+        directDrawCompatible) {
+        // The offset is a bounded integer, which means the generated mask can be accessed
+        // without changing how texels would be sampled.
+        return {Rect(fCreationBounds), Transform(SkM44::Translate(offset.x(), offset.y()))};
     }
 
     if (fCanDrawDirect && !supportBilerpAtlas) {
@@ -93,13 +85,13 @@ std::tuple<Rect, Transform> VertexFiller::boundsAndDeviceMatrix(const Transform&
         return {Rect(SkRect::MakeEmpty()), Transform::Identity()};
     }
 
-    // Otherwise compute the relative transformation from fCreationMatrix to
-    // localToDevice, with the drawOrigin applied. If fCreationMatrix or the
-    // concatenation is not invertible the returned Transform is marked invalid and the draw
-    // will be automatically dropped.
-    const SkMatrix viewDifference = this->viewDifference(
-            localToDevice.preTranslate(drawOrigin.x(), drawOrigin.y()));
-    return {Rect(fCreationBounds), Transform(SkM44(viewDifference))};
+    // Otherwise compute the relative transformation from fCreationMatrix to positionMatrix. If
+    // fCreationMatrix is not invertible, return empty bounds so the draw is dropped.
+    const std::optional<SkMatrix> inverse = fCreationMatrix.invert();
+    if (!inverse) {
+        return {Rect(SkRect::MakeEmpty()), Transform::Identity()};
+    }
+    return {Rect(fCreationBounds), Transform(SkM44(SkMatrix::Concat(positionMatrix, *inverse)))};
 }
 
 }  // namespace sktext::gpu
