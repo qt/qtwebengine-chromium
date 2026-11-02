@@ -216,14 +216,17 @@ MaybeError Buffer::MapAsyncImpl(wgpu::MapMode mode, size_t offset, size_t size) 
     DAWN_GL_TRY(gl, BindBuffer(GL_ARRAY_BUFFER, mBuffer));
     void* mappedData = nullptr;
     if (mode & wgpu::MapMode::Read) {
-        mappedData = DAWN_GL_TRY_ALWAYS_CHECK(
+        mappedData = DAWN_GL_TRY(
             gl, MapBufferRange(GL_ARRAY_BUFFER, offset, size, GL_MAP_READ_BIT));
     } else {
         DAWN_ASSERT(mode & wgpu::MapMode::Write);
-        mappedData = DAWN_GL_TRY_ALWAYS_CHECK(
+        mappedData = DAWN_GL_TRY(
             gl, MapBufferRange(GL_ARRAY_BUFFER, offset, size,
                                GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT));
     }
+
+    // The mapped data becomes visible to the application.
+    DAWN_TRY(CheckPendingErrorBeforeUserVisibleData(gl, "Mapping a buffer"));
 
     // The frontend asks that the pointer returned by GetMappedPointer is from the start of
     // the resource but OpenGL gives us the pointer at offset. Remove the offset.

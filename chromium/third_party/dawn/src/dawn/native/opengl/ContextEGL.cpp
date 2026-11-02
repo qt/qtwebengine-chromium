@@ -143,8 +143,11 @@ MaybeError ContextEGL::Initialize(wgpu::BackendType backend,
         // EGL_EXT_create_context_robustness is promoted to 1.5 but with a different enum value.
         if (egl.GetMinorVersion() >= 5) {
             AddAttrib(EGL_CONTEXT_OPENGL_ROBUST_ACCESS, EGL_TRUE);
+            AddAttrib(EGL_CONTEXT_OPENGL_RESET_NOTIFICATION_STRATEGY, EGL_LOSE_CONTEXT_ON_RESET);
         } else {
             AddAttrib(EGL_CONTEXT_OPENGL_ROBUST_ACCESS_EXT, EGL_TRUE);
+            AddAttrib(EGL_CONTEXT_OPENGL_RESET_NOTIFICATION_STRATEGY_EXT,
+                      EGL_LOSE_CONTEXT_ON_RESET_EXT);
         }
     }
 

@@ -196,6 +196,7 @@ ResultOrError<bool> Queue::WaitForQueueSerialImpl(ExecutionSerial serial, Nanose
             case EGL_TIMEOUT_EXPIRED:
                 return false;
             case EGL_CONDITION_SATISFIED:
+                DAWN_TRY(CheckGraphicsResetStatus(gl, "Waiting for a queue serial"));
                 return true;
             default:
                 DAWN_UNREACHABLE();
@@ -302,12 +303,18 @@ ResultOrError<ExecutionSerial> Queue::CheckAndUpdateCompletedSerials() {
             GLenum result;
             DAWN_TRY_ASSIGN(result, sync->ClientWait(EGL_SYNC_FLUSH_COMMANDS_BIT, Nanoseconds(0)));
             if (result == EGL_TIMEOUT_EXPIRED) {
-                return fenceSerial;
+                break;
             }
             // Update fenceSerial since fence is ready.
             fenceSerial = tentativeSerial;
 
             fencesInFlight->pop_front();
+        }
+        if (fenceSerial != ExecutionSerial(0u)) {
+            // A fence also signals when the GPU work before it was discarded by a GPU reset, so
+            // check for a reset before results of that work (e.g. mapped buffers) become
+            // visible to the application.
+            DAWN_TRY(CheckGraphicsResetStatus(gl, "Completing a queue serial"));
         }
         return fenceSerial;
     });
