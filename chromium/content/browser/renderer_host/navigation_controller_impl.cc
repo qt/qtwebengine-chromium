@@ -4466,11 +4466,6 @@ NavigationControllerImpl::CreateNavigationRequestFromEntry(
       SystemEntropyUtils::ComputeSystemEntropyForFrameTreeNode(
           frame_tree_node, blink::mojom::SystemEntropy::kNormal);
 
-  if (common_params->url.IsAboutSrcdoc()) {
-    // TODO(wjmaclean): initialize this in NavigationRequest's constructor
-    // instead.
-    commit_params->srcdoc_value = frame_tree_node->srcdoc_value();
-  }
   const bool is_browser_initiated = !initiator_frame_token;
   return NavigationRequest::Create(
       frame_tree_node, std::move(common_params), std::move(commit_params),
