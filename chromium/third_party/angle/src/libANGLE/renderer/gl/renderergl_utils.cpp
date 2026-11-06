@@ -2834,9 +2834,9 @@ void InitializeFeatures(const FunctionsGL *functions, angle::FeaturesGL *feature
     // Forces a flush before generating a mipmap, which avoids bad states in the IMG driver.
     ANGLE_FEATURE_CONDITION(features, flushBeforeGenerateMipmap, isPowerVR);
 
-    // Some drivers have compilation issues when shaders declare too many output varyings.
-    // crbug.com/529991907
-    ANGLE_FEATURE_CONDITION(features, limitOutputVaryingsTo256AtCompileTime, isPowerVR);
+    // Some drivers have compilation issues when shaders declare too many varyings.
+    // crbug.com/529991907, crbug.com/569367111
+    ANGLE_FEATURE_CONDITION(features, limitVaryingsAtCompileTime, isPowerVR);
 
     // PowerVR GL drivers use 16-bit integers to index and serialize global variable and struct
     // member info maps, wrapping at 65536 entries. crbug.com/583945831

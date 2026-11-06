@@ -277,9 +277,9 @@ std::shared_ptr<ShaderTranslateTask> ShaderGL::compile(const gl::Context *contex
         options->expandFragmentOutputsToVec4 = true;
     }
 
-    if (features.limitOutputVaryingsTo256AtCompileTime.enabled)
+    if (features.limitVaryingsAtCompileTime.enabled)
     {
-        options->limitOutputVaryingsTo256 = true;
+        options->limitVaryingsAtCompileTime = true;
     }
 
     if (features.limitShaderVariableFieldsAtCompileTime.enabled)

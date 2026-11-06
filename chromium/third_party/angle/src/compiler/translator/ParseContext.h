@@ -589,7 +589,7 @@ class TParseContext : angle::NonCopyable
                          const ImmutableString &identifier,
                          const TType *type,
                          TVariable **variable);
-    void addAndCheckOutputVaryings(const TVariable &variable, const TSourceLoc &line);
+    void addAndCheckVaryings(const TVariable &variable, const TSourceLoc &line);
     bool checkVariableFieldCount(const TSourceLoc &line,
                                  const ImmutableString &identifier,
                                  const TType *type);
@@ -818,8 +818,8 @@ class TParseContext : angle::NonCopyable
     // keep track of number of views declared in layout.
     int mNumViews;
 
-    // Current count of declared output varying components.
-    unsigned int mNumOutputVaryingComponents;
+    // Current count of declared varying components (vertex outputs or fragment inputs).
+    unsigned int mNumVaryingComponents;
 
     // keeps track whether we are declaring / defining a function
     bool mDeclaringFunction;

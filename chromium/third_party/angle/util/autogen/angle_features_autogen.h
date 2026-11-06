@@ -240,6 +240,7 @@ enum class Feature
     LimitOutputVaryingsTo256AtCompileTime,
     LimitSampleCountTo2,
     LimitShaderVariableFieldsAtCompileTime,
+    LimitVaryingsAtCompileTime,
     LimitWebglMaxTextureSizeTo4096,
     LimitWebglMaxTextureSizeTo8192,
     LinkJobIsThreadSafe,
