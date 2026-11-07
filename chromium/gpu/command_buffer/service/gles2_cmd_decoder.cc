@@ -3922,7 +3922,11 @@ bool GLES2DecoderImpl::InitializeShaderTranslator() {
   if (workarounds().remove_dynamic_indexing_of_swizzled_vector)
     driver_bug_workarounds.removeDynamicIndexingOfSwizzledVector = true;
   if (workarounds().limit_output_varyings_at_compile_time) {
+#if ANGLE_SH_VERSION < 385
     driver_bug_workarounds.limitOutputVaryingsTo256 = true;
+#else
+    driver_bug_workarounds.limitVaryingsAtCompileTime = true;
+#endif
   }
 
   // Initialize uninitialized locals by default
