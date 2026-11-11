@@ -2253,6 +2253,12 @@ void GenerateCaps(const FunctionsGL *functions,
     {
         limitations->roundUp3DTextureSizeToPOTForLimit = true;
     }
+
+    if (features.limitMaxTextureImageUnitsTo13.enabled)
+    {
+        caps->maxShaderTextureImageUnits[gl::ShaderType::Fragment] =
+            std::min(caps->maxShaderTextureImageUnits[gl::ShaderType::Fragment], 13);
+    }
 }
 
 bool GetSystemInfoVendorIDAndDeviceID(const FunctionsGL *functions,
@@ -2835,6 +2841,11 @@ void InitializeFeatures(const FunctionsGL *functions, angle::FeaturesGL *feature
     // PowerVR GL drivers use 16-bit integers to index and serialize global variable and struct
     // member info maps, wrapping at 65536 entries. crbug.com/583945831
     ANGLE_FEATURE_CONDITION(features, limitShaderVariableFieldsAtCompileTime, IsPowerVR(vendor));
+
+    // Clamp GL_MAX_TEXTURE_IMAGE_UNITS to 13 so programs exceeding 13 active fragment samplers
+    // fail linking before reaching the IMG driver.
+    // https://crbug.com/577781532
+    ANGLE_FEATURE_CONDITION(features, limitMaxTextureImageUnitsTo13, IsPowerVR(vendor));
 
     // crbug.com/553172761
     ANGLE_FEATURE_CONDITION(features, useTexSubImageForClientDataNpotUploads,
