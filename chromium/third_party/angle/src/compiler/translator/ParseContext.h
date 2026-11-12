@@ -590,6 +590,9 @@ class TParseContext : angle::NonCopyable
                          const TType *type,
                          TVariable **variable);
     void addAndCheckOutputVaryings(const TVariable &variable, const TSourceLoc &line);
+    bool checkVariableFieldCount(const TSourceLoc &line,
+                                 const ImmutableString &identifier,
+                                 const TType *type);
 
     void checkNestingLevel(const TSourceLoc &line);
 
@@ -849,6 +852,11 @@ class TParseContext : angle::NonCopyable
     // List of array declarations without an explicit size that have come before layout(vertices=N).
     // Once the vertex count is specified, these arrays are sized.
     TVector<TType *> mDeferredArrayTypesToSize;
+    // Keeps track of the total number of declared variables and expanded struct/interface-block
+    // fields in the shader.
+    angle::CheckedNumeric<size_t> mTotalVariableFields;
+    // Caches the recursively expanded field count of each struct or interface block collection.
+    TMap<const TFieldListCollection *, size_t> mValidatedFieldCollectionCounts;
     // Whether the |precise| keyword has been seen in the shader.
     bool mHasAnyPreciseType;
 

@@ -716,6 +716,12 @@ struct FeaturesGL : FeatureSetBase
         &members,
     };
 
+    FeatureInfo limitShaderVariableFieldsAtCompileTime = {
+        "limitShaderVariableFieldsAtCompileTime",
+        FeatureCategory::OpenGLWorkarounds,
+        &members,
+    };
+
     FeatureInfo flushQueriesBeforeDeletingOrUnbindingFbo = {
         "flushQueriesBeforeDeletingOrUnbindingFbo",
         FeatureCategory::OpenGLWorkarounds,

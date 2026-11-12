@@ -346,6 +346,67 @@ unsigned int GetTypeComponentCount(const TType &type)
     components *= type.getArraySizeProduct();
     return components;
 }
+
+// Limit the total number of declared variables and expanded struct/interface-block fields in a
+// shader.  Some drivers use 16-bit integers to index and serialize global variable and struct
+// member info maps, overflowing at 65536 entries.
+constexpr size_t kMaxTotalShaderVariableFields = 32768;
+
+// Calculate the number of declared variable and recursively expanded struct/interface-block fields
+// contributed by a variable or field of |type|.
+angle::CheckedNumeric<size_t> CalculateVariableFieldCount(
+    const TType *type,
+    TMap<const TFieldListCollection *, size_t> *validatedFieldCollectionCounts)
+{
+    if (type->getBasicType() == EbtStruct || type->getBasicType() == EbtInterfaceBlock)
+    {
+        const TFieldListCollection *fieldCollection =
+            type->getBasicType() == EbtStruct
+                ? static_cast<const TFieldListCollection *>(type->getStruct())
+                : static_cast<const TFieldListCollection *>(type->getInterfaceBlock());
+
+        size_t collectionFieldCount = 0;
+        auto iter                   = validatedFieldCollectionCounts->find(fieldCollection);
+        if (iter != validatedFieldCollectionCounts->end())
+        {
+            collectionFieldCount = iter->second;
+        }
+        else
+        {
+            angle::CheckedNumeric<size_t> checkedCollectionFields = 1;
+            for (const TField *field : fieldCollection->fields())
+            {
+                checkedCollectionFields +=
+                    CalculateVariableFieldCount(field->type(), validatedFieldCollectionCounts);
+            }
+            collectionFieldCount =
+                checkedCollectionFields.ValueOrDefault(std::numeric_limits<size_t>::max());
+            (*validatedFieldCollectionCounts)[fieldCollection] = collectionFieldCount;
+        }
+
+        angle::CheckedNumeric<size_t> totalFields = collectionFieldCount;
+        for (unsigned int arraySize : type->getArraySizes())
+        {
+            totalFields *= std::max(arraySize, 1u);
+        }
+        return totalFields;
+    }
+
+    // Non-struct, non-interface-block variables (e.g. scalars, vectors, matrices, and
+    // one-dimensional arrays of basic types) count as a single variable entry.  For arrays of
+    // arrays, getArraySizes()[0] is the innermost array dimension, so multiplying only the outer
+    // dimensions counts each innermost one-dimensional array as one entry.
+    angle::CheckedNumeric<size_t> totalFields = 1;
+    if (type->isArrayOfArrays())
+    {
+        for (size_t i = 1; i < type->getArraySizes().size(); ++i)
+        {
+            totalFields *= std::max(type->getArraySizes()[i], 1u);
+        }
+    }
+    return totalFields;
+}
+
 }  // namespace
 
 // This tracks each binding point's current default offset for inheritance of subsequent
@@ -1786,6 +1847,12 @@ bool TParseContext::declareVariable(const TSourceLoc &line,
 
     if (!checkIsNonVoid(line, identifier, type->getBasicType()))
         return false;
+
+    // Arrays whose size is deferred until a later layout declaration are counted when sized.
+    if (!type->isUnsizedArray() && !checkVariableFieldCount(line, identifier, type))
+    {
+        return false;
+    }
 
     return true;
 }
@@ -4227,6 +4294,7 @@ bool TParseContext::parseGeometryShaderInputLayoutQualifier(const TTypeQualifier
         {
             type->sizeOutermostUnsizedArray(
                 symbolTable.getGlInVariableWithArraySize()->getType().getOutermostArraySize());
+            checkVariableFieldCount(typeQualifier.line, kEmptyImmutableString, type);
         }
         mDeferredArrayTypesToSize.clear();
     }
@@ -4322,6 +4390,7 @@ bool TParseContext::parseTessControlShaderOutputLayoutQualifier(const TTypeQuali
         for (TType *type : mDeferredArrayTypesToSize)
         {
             type->sizeOutermostUnsizedArray(mTessControlShaderOutputVertices);
+            checkVariableFieldCount(typeQualifier.line, kEmptyImmutableString, type);
         }
         mDeferredArrayTypesToSize.clear();
     }
@@ -4746,6 +4815,13 @@ TIntermFunctionDefinition *TParseContext::addFunctionDefinition(
               "function does not return a value:", functionPrototype->getFunction()->name());
     }
 
+    const TFunction *function = functionPrototype->getFunction();
+    for (size_t paramIndex = 0; paramIndex < function->getParamCount(); ++paramIndex)
+    {
+        const TVariable *param = function->getParam(paramIndex);
+        checkVariableFieldCount(location, param->name(), &param->getType());
+    }
+
     if (functionBody == nullptr)
     {
         functionBody = new TIntermBlock();
@@ -5080,6 +5156,11 @@ TIntermTyped *TParseContext::addConstructor(TFunctionLookup *fnCall, const TSour
             }
         }
         ASSERT(!type.isUnsizedArray());
+    }
+
+    if (type.getBasicType() == EbtStruct || type.isArrayOfArrays())
+    {
+        checkVariableFieldCount(line, kEmptyImmutableString, &type);
     }
 
     if (!checkConstructorArguments(line, arguments, type))
@@ -5474,6 +5555,11 @@ TIntermDeclaration *TParseContext::addInterfaceBlock(
         checkTessellationShaderUnsizedArraysAndSetSize(instanceLine, instanceName,
                                                        interfaceBlockType);
         checkDeclarationIsValidArraySize(instanceLine, instanceName, interfaceBlockType);
+    }
+    // Arrays whose size is deferred until a later layout declaration are counted when sized.
+    if (!interfaceBlockType->isUnsizedArray())
+    {
+        checkVariableFieldCount(nameLine, blockName, interfaceBlockType);
     }
 
     // The instance variable gets created to refer to the interface block type from the AST
@@ -8381,6 +8467,29 @@ bool TParseContext::postParseChecks()
     }
 
     return success;
+}
+
+bool TParseContext::checkVariableFieldCount(const TSourceLoc &line,
+                                            const ImmutableString &identifier,
+                                            const TType *type)
+{
+    if (!mCompileOptions.limitShaderVariableFieldsAtCompileTime)
+    {
+        return true;
+    }
+
+    const angle::CheckedNumeric<size_t> fieldCount =
+        CalculateVariableFieldCount(type, &mValidatedFieldCollectionCounts);
+    mTotalVariableFields += fieldCount;
+    if (mTotalVariableFields.ValueOrDefault(std::numeric_limits<size_t>::max()) >
+        kMaxTotalShaderVariableFields)
+    {
+        error(line, "Number of declared variable fields exceeds implementation-defined limit",
+              identifier);
+        return false;
+    }
+
+    return true;
 }
 
 void TParseContext::addAndCheckOutputVaryings(const TVariable &variable, const TSourceLoc &line)

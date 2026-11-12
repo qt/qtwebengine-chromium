@@ -26,7 +26,7 @@
 
 // Version number for shader translation API.
 // It is incremented every time the API changes.
-#define ANGLE_SH_VERSION 383
+#define ANGLE_SH_VERSION 384
 
 enum ShShaderSpec
 {
@@ -178,6 +178,10 @@ struct ShCompileOptions
 
     // Limit the number of output varyings allowed in vertex shaders to work around driver bugs.
     uint64_t limitOutputVaryingsTo256 : 1;
+
+    // Limit the total number of declared variables and expanded struct/interface-block fields per
+    // shader to work around driver bugs.
+    uint64_t limitShaderVariableFieldsAtCompileTime : 1;
 
     // Validates loop and indexing in the shader to ensure that they do not exceed the minimum
     // functionality mandated in GLSL 1.0 spec, Appendix A, Section 4 and 5.  There is no need to
