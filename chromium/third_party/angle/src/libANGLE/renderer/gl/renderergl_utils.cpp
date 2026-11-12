@@ -2860,6 +2860,11 @@ void InitializeFeatures(const FunctionsGL *functions, angle::FeaturesGL *feature
     // Avoids an IMG driver bug if the source still has pending rendering.
     // https://crbug.com/552672183
     ANGLE_FEATURE_CONDITION(features, finishBeforeSameTextureCopy, isPowerVR);
+
+    // Force a flush before switching away from a non-default draw framebuffer to avoid stale
+    // cross-framebuffer attachment state in IMG drivers.
+    // https://crbug.com/584036299
+    ANGLE_FEATURE_CONDITION(features, flushBeforeDrawFramebufferChange, isPowerVR);
 }
 
 void InitializeFrontendFeatures(const FunctionsGL *functions, angle::FrontendFeatures *features)

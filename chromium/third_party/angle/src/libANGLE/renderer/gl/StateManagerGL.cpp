@@ -742,6 +742,14 @@ angle::Result StateManagerGL::setPixelPackBuffer(const gl::Context *context,
 
 void StateManagerGL::bindFramebuffer(GLenum type, GLuint framebuffer)
 {
+    if (type != GL_READ_FRAMEBUFFER && mFramebuffers[angle::FramebufferBindingDraw] != 0 &&
+        mFramebuffers[angle::FramebufferBindingDraw] != framebuffer &&
+        mFeatures.flushBeforeDrawFramebufferChange.enabled)
+    {
+        // Flush pending rendering on the outgoing draw framebuffer while still bound.
+        forcefullyFlush();
+    }
+
     bool framebufferChanged = false;
     switch (type)
     {

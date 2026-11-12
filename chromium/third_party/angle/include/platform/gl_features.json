@@ -1027,6 +1027,15 @@
                 "Prevents driver hash collisions on PowerVR hardware."
             ],
             "issue": "http://crbug.com/551065275"
+        },
+        {
+            "name": "flush_before_draw_framebuffer_change",
+            "category": "Workarounds",
+            "description": [
+                "Force a flush before changing a non-default draw framebuffer binding to ",
+                "avoid stale cross-framebuffer state in PowerVR drivers."
+            ],
+            "issue": "https://crbug.com/584036299"
         }
     ]
 }
