@@ -1934,7 +1934,7 @@ bool LocalFrameView::UpdateAllLifecyclePhases(DocumentUpdateReason reason) {
     // kLayoutClean.
     ForAllThrottledLocalFrameViews([](LocalFrameView& frame_view) {
       DCHECK(frame_view.intersection_observation_state_ != kRequired ||
-             frame_view.IsDisplayLocked() ||
+             frame_view.IsDisplayLockThrottled() ||
              frame_view.Lifecycle().GetState() >=
                  DocumentLifecycle::kLayoutClean);
     });
@@ -3689,7 +3689,7 @@ void LocalFrameView::AttachToLayout() {
     SetParentVisible(true);
   UpdateRenderThrottlingStatus(IsHiddenForThrottling(),
                                parent_view->CanThrottleRendering(),
-                               IsDisplayLocked());
+                               IsDisplayLockThrottled());
 
   // This is to handle a special case: a display:none iframe may have a fully
   // populated layout tree if it contains an <embed>. In that case, we must
@@ -4368,13 +4368,13 @@ void LocalFrameView::CrossOriginToNearestMainFrameChanged() {
   // If any of these conditions hold, then a change in cross-origin status does
   // not affect throttling.
   if (lifecycle_updates_throttled_ || IsSubtreeThrottled() ||
-      IsDisplayLocked() || !IsHiddenForThrottling()) {
+      IsDisplayLockThrottled() || !IsHiddenForThrottling()) {
     return;
   }
   RenderThrottlingStatusChanged();
   // Immediately propagate changes to children.
   UpdateRenderThrottlingStatus(IsHiddenForThrottling(), IsSubtreeThrottled(),
-                               IsDisplayLocked(), true);
+                               IsDisplayLockThrottled(), true);
 }
 
 void LocalFrameView::CrossOriginToParentFrameChanged() {
@@ -4579,7 +4579,8 @@ bool LocalFrameView::ShouldThrottleRendering() const {
   // geometry. So there is no point in suppressing throttling here.
   auto* local_frame_root_view = GetFrame().LocalFrameRoot().View();
   if (local_frame_root_view->IsUpdatingLifecycle() &&
-      intersection_observation_state_ == kRequired && !IsDisplayLocked()) {
+      intersection_observation_state_ == kRequired &&
+      !IsDisplayLockThrottled()) {
     return Lifecycle().GetState() >= DocumentLifecycle::kPrePaintClean;
   }
 
@@ -4593,7 +4594,7 @@ bool LocalFrameView::ShouldThrottleRenderingForTest() const {
 
 bool LocalFrameView::CanThrottleRendering() const {
   if (lifecycle_updates_throttled_ || IsSubtreeThrottled() ||
-      IsDisplayLocked() || throttled_for_view_transition_) {
+      IsDisplayLockThrottled() || throttled_for_view_transition_) {
     return true;
   }
   // We only throttle hidden cross-origin frames. This is to avoid a situation
