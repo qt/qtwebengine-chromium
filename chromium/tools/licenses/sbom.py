@@ -80,6 +80,20 @@ GN_BASE_METADATA = {
     'Copyright': 'Copyright 2015 The Chromium Authors. All rights reserved.'
 }
 
+# Metadata for the package describing Chromium itself.
+# Note tthis reports as QtWebEngine-Chromium-chrome componet in sbom
+# which fits with other compaonts likeQtWebEngine-Chromium-ffmpeg,
+# QtWebEngine-Chromium-libpng and so on.
+CHROMIUM_CPE_TEMPLATE = 'cpe:2.3:a:google:chrome:{version}:*:*:*:*:*:*:*'
+CHROMIUM_BASE_METADATA = {
+    'Name': 'chrome', #this reports as QtWebEngine-Chromium-chrome componet in sbom
+    'URL': 'https://www.chromium.org/',
+    'VcsUrl': 'https://chromium.googlesource.com/chromium/src',
+    'CpeSpdxType': 'cpe23Type',
+    OVERRIDE_LICENSE_FILE_METADATA_KEY: True,
+}
+CHROMIUM_LICENSE_ID = 'BSD-3-Clause'
+
 DIRECTORIES_TO_SKIP_BECAUSE_THEY_HAVE_VARIOUS_PARSING_ISSUES = [
     # Missing README.chromium and/or license
     os.path.join('third_party', 'catapult'),
@@ -555,7 +569,21 @@ def GetTargetMetadatas(gn_binary: str, gn_out_dir: str, gn_target: str):
   return metadatas
 
 
-def CreateSbomText(targets_and_metadatas, writer_type, package_id: str, doc_namespace: str, gn_version: str):
+def GetChromiumMetadata(chromium_version: str, security_patch_version: str):
+  metadata = dict(CHROMIUM_BASE_METADATA)
+  metadata['Version'] = security_patch_version
+  metadata['CpeString'] = CHROMIUM_CPE_TEMPLATE.format(version=security_patch_version)
+  metadata['Purl'] = f'pkg:generic/chromium@{security_patch_version}'
+  metadata['UpstreamCommit'] = security_patch_version
+  comment = f'Based on Chromium version {chromium_version}.'
+  if security_patch_version:
+    comment += (f' Patched with security fixes up to Chromium version {security_patch_version}.')
+  metadata['Comment'] = comment
+  return metadata
+
+
+def CreateSbomText(targets_and_metadatas, writer_type, package_id: str, doc_namespace: str, gn_version: str,
+                   chromium_version: str, security_patch_version: str):
   root_license = os.path.join(ROOT, 'LICENSE')
   root = os.path.dirname(ROOT)
   link_prefix = ''
@@ -566,6 +594,11 @@ def CreateSbomText(targets_and_metadatas, writer_type, package_id: str, doc_name
 
   root_pkg = ExtendedPackage(make_pkg_name("Internal-Components"), root_license, {})
   writer = writer_type(root, root_pkg, link_prefix, doc_name, doc_namespace)
+  chromium_metadata = GetChromiumMetadata(chromium_version, security_patch_version)
+  chromium_pkg = ExtendedPackage(make_pkg_name(chromium_metadata.pop('Name')), CHROMIUM_LICENSE_ID,
+                                 chromium_metadata)
+  chromium_pkg_id = writer.add_package(chromium_pkg)
+  writer.add_dependency(writer.root_package_id, chromium_pkg_id)
 
   # All dependencies of all GN targets are added directly to the root package
   already_added_packages = dict()
@@ -633,6 +666,10 @@ def main():
   parser.add_argument('--package-id', required=True, help="Camelcase package id. This is used for several purposes")
   parser.add_argument('--namespace', required=True, help="Namespace of the document")
   parser.add_argument('--sbom-format', required=False, help="SBOM format. One of SPDX_V2_JSON, CYDX_V1_6. Optional, defaults to detection based on filename extension and SPDX if unknown.")
+  parser.add_argument('--chromium-version', required=False,
+                      help="Chromium version the sources are based on.")
+  parser.add_argument('--chromium-security-patch-version', required=False, default='',
+                      help="Chromium version up to which security patches were backported.")
   parser.add_argument('--verbose', action="store_true", help="Verbose output")
   parser.add_argument('output_file')
   args = parser.parse_args()
@@ -648,7 +685,8 @@ def main():
   targets_and_metadatas = [(t, GetTargetMetadatas(args.gn_binary, b, t)) for b, t in zip(build_dir_list, gn_target_list)]
 
   writer_type = GetSbomWriterType(args.sbom_format, args.output_file)
-  sbom_text = CreateSbomText(targets_and_metadatas, writer_type, args.package_id, args.namespace, args.gn_version)
+  sbom_text = CreateSbomText(targets_and_metadatas, writer_type, args.package_id, args.namespace, args.gn_version,
+                             args.chromium_version, args.chromium_security_patch_version)
 
   with open(args.output_file, 'w', encoding='utf-8') as f:
     f.write(sbom_text)
