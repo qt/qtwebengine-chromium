@@ -15,7 +15,7 @@ namespace ui {
 namespace {
 
 // Used by static hook callbacks to access the active handler instance.
-SafeAcceptFileDialogEventHandler*& GetInstance() {
+SafeAcceptFileDialogEventHandler*& GetInstanceSAFDEH() {
   static SafeAcceptFileDialogEventHandler* instance = nullptr;
   return instance;
 }
@@ -26,15 +26,15 @@ constexpr SHORT kKeyDownBitmask = 0x8000;
 }  // namespace
 
 SafeAcceptFileDialogEventHandler::SafeAcceptFileDialogEventHandler() {
-  CHECK(!GetInstance());
-  GetInstance() = this;
+  CHECK(!GetInstanceSAFDEH());
+  GetInstanceSAFDEH() = this;
 }
 
 SafeAcceptFileDialogEventHandler::~SafeAcceptFileDialogEventHandler() {
   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
 
-  CHECK(GetInstance());
-  GetInstance() = nullptr;
+  CHECK(GetInstanceSAFDEH());
+  GetInstanceSAFDEH() = nullptr;
 
   if (message_hook_) {
     ::UnhookWindowsHookEx(message_hook_);
@@ -164,8 +164,8 @@ SafeAcceptFileDialogEventHandler::MessageHookCallback(int code,
 
     // Veto flag is cleared on physical KeyUp for Enter.
     if (msg->message == WM_KEYUP && msg->wParam == VK_RETURN) {
-      if (GetInstance()) {
-        GetInstance()->OnEnterKeyboardReleased();
+      if (GetInstanceSAFDEH()) {
+        GetInstanceSAFDEH()->OnEnterKeyboardReleased();
       }
     }
   }

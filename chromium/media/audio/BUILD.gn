@@ -237,6 +237,12 @@ jumbo_source_set("audio") {
       "win/waveout_output_win.h",
     ]
 
+    jumbo_excluded_sources = [
+      "win/audio_low_latency_output_win.cc",
+      "win/core_audio_util_win.cc",
+      "win/device_enumeration_win.cc",
+    ]
+
     deps += [ "//media/base/win:media_foundation_util" ]
 
     libs += [

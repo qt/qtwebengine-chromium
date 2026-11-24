@@ -13,7 +13,7 @@ namespace ui {
 namespace {
 
 // Used by the event hook to notify the handler when a window is destroyed.
-AutoCloseDialogEventHandler*& GetInstance() {
+AutoCloseDialogEventHandler*& GetInstanceACDE() {
   static AutoCloseDialogEventHandler* instance = nullptr;
   return instance;
 }
@@ -22,8 +22,8 @@ AutoCloseDialogEventHandler*& GetInstance() {
 
 AutoCloseDialogEventHandler::AutoCloseDialogEventHandler(HWND owner_window)
     : owner_window_(owner_window) {
-  CHECK(!GetInstance());
-  GetInstance() = this;
+  CHECK(!GetInstanceACDE());
+  GetInstanceACDE() = this;
 
   CHECK(owner_window_);
 }
@@ -31,8 +31,8 @@ AutoCloseDialogEventHandler::AutoCloseDialogEventHandler(HWND owner_window)
 AutoCloseDialogEventHandler::~AutoCloseDialogEventHandler() {
   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
 
-  CHECK(GetInstance());
-  GetInstance() = nullptr;
+  CHECK(GetInstanceACDE());
+  GetInstanceACDE() = nullptr;
 
   if (event_hook_) {
     ::UnhookWinEvent(event_hook_);
@@ -113,8 +113,8 @@ AutoCloseDialogEventHandler::EventHookCallback(HWINEVENTHOOK handle,
 
   // This is safe thread-wise because WINEVENT_OUTOFCONTEXT guarantee that the
   // hook callback will be invoked on the same thread that set the hook.
-  CHECK(GetInstance());
-  GetInstance()->OnWindowDestroyedNotification(hwnd);
+  CHECK(GetInstanceACDE());
+  GetInstanceACDE()->OnWindowDestroyedNotification(hwnd);
 }
 
 HRESULT AutoCloseDialogEventHandler::OnTypeChange(IFileDialog* file_dialog) {

@@ -43,7 +43,7 @@ namespace {
 
 // TODO(crbug.com/40181080): Delete once endpoint usage is converted to using
 // url::SchemeHostPort when available.
-HostPortPair ToLegacyDestinationEndpoint(
+HostPortPair ToLegacyDestinationEndpointTransport(
     const TransportSocketParams::Endpoint& endpoint) {
   if (std::holds_alternative<url::SchemeHostPort>(endpoint)) {
     return HostPortPair::FromSchemeHostPort(
@@ -322,7 +322,7 @@ int TransportConnectJob::DoResolveHostComplete(int result) {
   if (!params_->host_resolution_callback().is_null()) {
     OnHostResolutionCallbackResult callback_result =
         params_->host_resolution_callback().Run(
-            ToLegacyDestinationEndpoint(params_->destination()),
+            ToLegacyDestinationEndpointTransport(params_->destination()),
             request_->GetEndpointResults(), request_->GetDnsAliasResults());
     if (callback_result == OnHostResolutionCallbackResult::kMayBeDeletedAsync) {
       base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(

@@ -50,7 +50,7 @@ namespace net {
 namespace {
 
 // Converts `endpoint` to a HostPortPair.
-HostPortPair ToLegacyDestinationEndpoint(
+HostPortPair ToLegacyDestinationEndpointTCP(
     const TransportSocketParams::Endpoint& endpoint) {
   if (std::holds_alternative<url::SchemeHostPort>(endpoint)) {
     return HostPortPair::FromSchemeHostPort(
@@ -324,7 +324,7 @@ int TcpConnectJob::DoServiceEndpointsUpdated(
   if (!params_->host_resolution_callback().is_null()) {
     OnHostResolutionCallbackResult callback_result =
         params_->host_resolution_callback().Run(
-            ToLegacyDestinationEndpoint(params_->destination()),
+            ToLegacyDestinationEndpointTCP(params_->destination()),
             GetEndpointResults(), GetDnsAliasResults());
 
     // Best effort to delay `this` to allow looking for H2 sessions that may
