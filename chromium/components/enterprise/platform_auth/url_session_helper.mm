@@ -22,7 +22,9 @@
 #include "base/strings/to_string.h"
 #include "base/time/time.h"
 #include "components/enterprise/platform_auth/platform_auth_features.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/policy/core/common/policy_logger.h"
+#endif
 #include "net/base/apple/url_conversions.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_status_code.h"

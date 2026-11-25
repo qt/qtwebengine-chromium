@@ -18,7 +18,9 @@
 #include "base/time/time.h"
 #include "components/enterprise/platform_auth/url_session_helper.h"
 #include "components/enterprise/platform_auth/url_session_test_util.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/policy/core/common/policy_logger.h"
+#endif
 #include "net/base/apple/url_conversions.h"
 #include "net/base/net_errors.h"
 #include "net/http/http_version.h"
