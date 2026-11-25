@@ -15,7 +15,7 @@ namespace performance_manager::execution_context_priority {
 
 namespace {
 
-const execution_context::ExecutionContext* GetExecutionContext(
+const execution_context::ExecutionContext* GetExecutionContext_CPV(
     const FrameNode* frame_node) {
   return execution_context::ExecutionContextRegistry::GetFromGraph(
              frame_node->GetGraph())
@@ -93,10 +93,10 @@ void ClosingPageVoter::AdjustVotesForSubtree(const FrameNode* frame_node,
                                              bool is_closing) {
   if (is_closing) {
     voting_channel_.SubmitVote(
-        GetExecutionContext(frame_node),
+        GetExecutionContext_CPV(frame_node),
         Vote(base::Process::Priority::kUserBlocking, kPageIsClosingReason));
   } else {
-    voting_channel_.InvalidateVote(GetExecutionContext(frame_node));
+    voting_channel_.InvalidateVote(GetExecutionContext_CPV(frame_node));
   }
 
   // Recurse through subtree.

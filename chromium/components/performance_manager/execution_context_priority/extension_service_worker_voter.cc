@@ -12,7 +12,7 @@ namespace performance_manager::execution_context_priority {
 
 namespace {
 
-const execution_context::ExecutionContext* GetExecutionContext(
+const execution_context::ExecutionContext* GetExecutionContext_ESWV(
     const WorkerNode* worker_node) {
   return execution_context::ExecutionContextRegistry::GetFromGraph(
              worker_node->GetGraph())
@@ -21,7 +21,7 @@ const execution_context::ExecutionContext* GetExecutionContext(
 
 // Returns a vote with the appropriate priority depending on if the worker
 // is an extension service worker.
-Vote GetVote(const WorkerNode* worker_node) {
+Vote GetVote_ESWV(const WorkerNode* worker_node) {
   // Ideally we could query the extension to at least see if it has
   // the ability to use the more UI affecting APIs (e.g.
   // declarativeNetRequest, omnibox, input.ime (ChromeOS)) and only
@@ -58,13 +58,13 @@ void ExtensionServiceWorkerVoter::TearDownOnGraph(Graph* graph) {
 void ExtensionServiceWorkerVoter::OnBeforeWorkerNodeAdded(
     const WorkerNode* worker_node,
     const ProcessNode* pending_process_node) {
-  voting_channel_.SubmitVote(GetExecutionContext(worker_node),
-                             GetVote(worker_node));
+  voting_channel_.SubmitVote(GetExecutionContext_ESWV(worker_node),
+                             GetVote_ESWV(worker_node));
 }
 
 void ExtensionServiceWorkerVoter::OnBeforeWorkerNodeRemoved(
     const WorkerNode* worker_node) {
-  voting_channel_.InvalidateVote(GetExecutionContext(worker_node));
+  voting_channel_.InvalidateVote(GetExecutionContext_ESWV(worker_node));
 }
 
 }  // namespace performance_manager::execution_context_priority

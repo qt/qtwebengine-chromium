@@ -15,7 +15,7 @@ namespace performance_manager::execution_context_priority {
 
 namespace {
 
-const execution_context::ExecutionContext* GetExecutionContextEPPV(
+const execution_context::ExecutionContext* GetExecutionContext_IPPV(
     const FrameNode* frame_node) {
   return execution_context::ExecutionContextRegistry::GetFromGraph(
              frame_node->GetGraph())
@@ -52,7 +52,7 @@ std::optional<base::Process::Priority> GetVotePriority(
   return base::Process::Priority::kUserVisible;
 }
 
-std::optional<Vote> GetVote(const FrameNode* frame_node,
+std::optional<Vote> GetVote_IPPV(const FrameNode* frame_node,
                             const FrameNode* parent_frame_node) {
   std::optional<base::Process::Priority> vote_priority =
       GetVotePriority(frame_node, parent_frame_node);
@@ -94,20 +94,21 @@ void InheritParentPriorityVoter::OnBeforeFrameNodeAdded(
     const PageNode* pending_page_node,
     const ProcessNode* pending_process_node,
     const FrameNode* pending_parent_or_outer_document_or_embedder) {
-  voting_channel_.SubmitVote(GetExecutionContextEPPV(frame_node),
-                             GetVote(frame_node, pending_parent_frame_node));
+  voting_channel_.SubmitVote(GetExecutionContext_IPPV(frame_node),
+                             GetVote_IPPV(frame_node,
+                                          pending_parent_frame_node));
 }
 
 void InheritParentPriorityVoter::OnBeforeFrameNodeRemoved(
     const FrameNode* frame_node) {
-  voting_channel_.InvalidateVote(GetExecutionContextEPPV(frame_node));
+  voting_channel_.InvalidateVote(GetExecutionContext_IPPV(frame_node));
 }
 
 void InheritParentPriorityVoter::OnIsAdFrameChanged(
     const FrameNode* frame_node) {
   voting_channel_.ChangeVote(
-      GetExecutionContextEPPV(frame_node),
-      GetVote(frame_node, frame_node->GetParentFrameNode()));
+      GetExecutionContext_IPPV(frame_node),
+      GetVote_IPPV(frame_node, frame_node->GetParentFrameNode()));
 }
 
 void InheritParentPriorityVoter::OnPriorityAndReasonChanged(
@@ -121,8 +122,8 @@ void InheritParentPriorityVoter::OnPriorityAndReasonChanged(
 
   // Maybe change the vote for every children.
   for (const FrameNode* child_frame_node : frame_node->GetChildFrameNodes()) {
-    voting_channel_.ChangeVote(GetExecutionContextEPPV(child_frame_node),
-                               GetVote(child_frame_node, frame_node));
+    voting_channel_.ChangeVote(GetExecutionContext_IPPV(child_frame_node),
+                               GetVote_IPPV(child_frame_node, frame_node));
   }
 }
 

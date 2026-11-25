@@ -13,7 +13,7 @@ namespace performance_manager::execution_context_priority {
 
 namespace {
 
-const execution_context::ExecutionContext* GetExecutionContext(
+const execution_context::ExecutionContext* GetExecutionContext_GAPV(
     const FrameNode* frame_node) {
   return execution_context::ExecutionContextRegistry::GetFromGraph(
              frame_node->GetGraph())
@@ -85,7 +85,7 @@ void GlicActuationPriorityVoter::OnBeforeFrameNodeAdded(
 
 void GlicActuationPriorityVoter::OnBeforeFrameNodeRemoved(
     const FrameNode* frame_node) {
-  InvalidateVote(GetExecutionContext(frame_node));
+  InvalidateVote(GetExecutionContext_GAPV(frame_node));
 }
 
 void GlicActuationPriorityVoter::OnCurrentFrameChanged(
@@ -109,7 +109,7 @@ void GlicActuationPriorityVoter::OnCurrentFrameChanged(
     UpdateFrameNodeVote(current_frame_node, GlicActuationState::kNone, state);
   }
   if (previous_frame_node) {
-    InvalidateVote(GetExecutionContext(previous_frame_node));
+    InvalidateVote(GetExecutionContext_GAPV(previous_frame_node));
   }
 }
 
@@ -124,7 +124,7 @@ void GlicActuationPriorityVoter::UpdateFrameNodeVote(
   }
 
   if (new_state == GlicActuationState::kNone) {
-    InvalidateVote(GetExecutionContext(frame_node));
+    InvalidateVote(GetExecutionContext_GAPV(frame_node));
     return;
   }
 
@@ -135,7 +135,7 @@ void GlicActuationPriorityVoter::UpdateFrameNodeVote(
 
   const Vote vote(priority, kGlicActuationReason);
 
-  SubmitVote(GetExecutionContext(frame_node), vote);
+  SubmitVote(GetExecutionContext_GAPV(frame_node), vote);
 }
 
 void GlicActuationPriorityVoter::SubmitVote(

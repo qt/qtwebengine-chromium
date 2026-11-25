@@ -14,7 +14,7 @@ namespace execution_context_priority {
 
 namespace {
 
-const execution_context::ExecutionContext* GetExecutionContext2(
+const execution_context::ExecutionContext* GetExecutionContext_FAV(
     const FrameNode* frame_node) {
   return execution_context::ExecutionContextRegistry::GetFromGraph(
              frame_node->GetGraph())
@@ -23,7 +23,7 @@ const execution_context::ExecutionContext* GetExecutionContext2(
 
 // Returns a vote with the appropriate priority depending on if the frame is
 // audible.
-Vote GetVote(bool is_audible) {
+Vote GetVote_FAV(bool is_audible) {
   base::Process::Priority priority =
       is_audible ? base::Process::Priority::kUserBlocking
                  : base::Process::Priority::kMinValue;
@@ -58,17 +58,17 @@ void FrameAudibleVoter::OnBeforeFrameNodeAdded(
     const PageNode* pending_page_node,
     const ProcessNode* pending_process_node,
     const FrameNode* pending_parent_or_outer_document_or_embedder) {
-  const Vote vote = GetVote(frame_node->IsAudible());
-  voting_channel_.SubmitVote(GetExecutionContext2(frame_node), vote);
+  const Vote vote = GetVote_FAV(frame_node->IsAudible());
+  voting_channel_.SubmitVote(GetExecutionContext_FAV(frame_node), vote);
 }
 
 void FrameAudibleVoter::OnBeforeFrameNodeRemoved(const FrameNode* frame_node) {
-  voting_channel_.InvalidateVote(GetExecutionContext2(frame_node));
+  voting_channel_.InvalidateVote(GetExecutionContext_FAV(frame_node));
 }
 
 void FrameAudibleVoter::OnIsAudibleChanged(const FrameNode* frame_node) {
-  const Vote new_vote = GetVote(frame_node->IsAudible());
-  voting_channel_.ChangeVote(GetExecutionContext2(frame_node), new_vote);
+  const Vote new_vote = GetVote_FAV(frame_node->IsAudible());
+  voting_channel_.ChangeVote(GetExecutionContext_FAV(frame_node), new_vote);
 }
 
 }  // namespace execution_context_priority
