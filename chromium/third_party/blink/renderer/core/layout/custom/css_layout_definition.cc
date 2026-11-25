@@ -124,6 +124,8 @@ bool CSSLayoutDefinition::Instance::Layout(
 
   ScriptValue return_value;
   {
+    v8::TryCatch try_catch(isolate);
+    try_catch.SetVerbose(true);
     v8::MicrotasksScope microtasks_scope(isolate, microtask_queue,
                                          v8::MicrotasksScope::kRunMicrotasks);
     if (!definition_->layout_
@@ -253,6 +255,8 @@ bool CSSLayoutDefinition::Instance::IntrinsicSizes(
 
   ScriptValue return_value;
   {
+    v8::TryCatch try_catch(isolate);
+    try_catch.SetVerbose(true);
     v8::MicrotasksScope microtasks_scope(isolate, microtask_queue,
                                          v8::MicrotasksScope::kRunMicrotasks);
     if (!definition_->intrinsic_sizes_
@@ -326,10 +330,14 @@ CSSLayoutDefinition::Instance* CSSLayoutDefinition::CreateInstance() {
     return nullptr;
 
   // Ensure that we don't create an instance on a detached context.
-  if (!GetScriptState()->ContextIsValid())
+  ScriptState* script_state = GetScriptState();
+  if (!script_state->ContextIsValid()) {
     return nullptr;
+  }
 
-  ScriptState::Scope scope(GetScriptState());
+  ScriptState::Scope scope(script_state);
+  v8::TryCatch try_catch(script_state->GetIsolate());
+  try_catch.SetVerbose(true);
 
   ScriptValue instance;
   if (!constructor_->Construct().To(&instance)) {
