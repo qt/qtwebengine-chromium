@@ -14,7 +14,9 @@
 #include "base/notreached.h"
 #include "components/autofill/core/browser/autofill_field.h"
 #include "components/autofill/core/browser/autofill_type.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/autofill/core/browser/data_model/autofill_ai/entity_type.h"
+#endif
 #include "components/autofill/core/browser/field_types.h"
 
 namespace autofill {
@@ -350,9 +352,11 @@ bool IsAffixFormatStringEnabledForType(FieldType type) {
   NOTREACHED();
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 bool IsAffixFormatStringEnabledForType(AttributeType type) {
   std::optional<FieldType> field_type = type.field_type();
   return field_type && IsAffixFormatStringEnabledForType(*field_type);
 }
+#endif
 
 }  // namespace autofill

@@ -8,7 +8,9 @@
 #include <stddef.h>
 
 #include "base/notreached.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/autofill/core/browser/data_model/autofill_ai/entity_type.h"
+#endif
 #include "components/autofill/core/browser/field_types.h"
 
 namespace autofill {
@@ -45,7 +47,9 @@ bool IsDateFieldType(FieldType field_type);
 // Returns true for FieldTypes and AttributeTypes for which websites commonly
 // ask for a prefix or suffix only.
 bool IsAffixFormatStringEnabledForType(FieldType type);
+#if !BUILDFLAG(IS_QTWEBENGINE)
 bool IsAffixFormatStringEnabledForType(AttributeType type);
+#endif
 
 constexpr bool IsAddressType(FieldType type) {
   switch (GroupTypeOfFieldType(type)) {

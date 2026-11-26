@@ -13,7 +13,9 @@
 #include "base/auto_reset.h"
 #include "base/memory/raw_ref.h"
 #include "base/time/time.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/autofill/core/browser/data_model/payments/credit_card.h"
+#endif
 #include "components/autofill/core/browser/field_types.h"
 #include "components/autofill/core/browser/form_structure.h"
 #include "components/autofill/core/browser/form_types.h"
@@ -111,11 +113,13 @@ class FormInteractionsUkmLogger {
                              const AutofillField& autofill_field,
                              SuggestionType accepted_suggestion_type,
                              int accepted_suggestion_position);
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // For address suggestions, the `record_type` is irrelevant.
   void LogDidFillSuggestion(ukm::SourceId ukm_source_id,
                             const FormStructure& form,
                             const AutofillField& field,
                             std::optional<CreditCard::RecordType> record_type);
+#endif
   void LogTextFieldValueChanged(ukm::SourceId ukm_source_id,
                                 const FormStructure& form,
                                 const AutofillField& field);

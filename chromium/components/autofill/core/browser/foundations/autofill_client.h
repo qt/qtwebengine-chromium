@@ -579,10 +579,12 @@ class AutofillClient {
 
   // Returns the last committed url of the primary main frame.
   virtual const GURL& GetLastCommittedPrimaryMainFrameURL() const = 0;
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
   // Returns the title of the current page.
   virtual std::u16string_view GetPageTitle() const = 0;
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Returns the last committed origin of the primary main frame.
   virtual url::Origin GetLastCommittedPrimaryMainFrameOrigin() const = 0;
 
@@ -798,12 +800,14 @@ class AutofillClient {
   // Whether we can add more information to the contents of suggestions text due
   // to the use of a large keyboard accessory view. See b/40942168.
   virtual bool ShouldFormatForLargeKeyboardAccessory() const;
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
   // Returns true if the device is considered a large form factor for the
   // purposes of the keyboard accessory. On Android, this considers screen
   // dimensions and physical keyboard status.
   virtual bool IsAndroidLargeFormFactor() const;
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Returns a pointer to a DeviceAuthenticator. Might be nullptr if the given
   // platform is not supported.
   virtual std::unique_ptr<device_reauth::DeviceAuthenticator>

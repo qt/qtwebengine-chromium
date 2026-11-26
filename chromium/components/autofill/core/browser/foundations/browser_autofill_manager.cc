@@ -496,12 +496,12 @@ bool CanReplaceCurrentSuggestions(AutofillSuggestionTriggerSource source) {
   NOTREACHED();
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 void LogSuggestionsCount(const SuggestionsContext& context,
                          const std::vector<Suggestion>& suggestions) {
   if (suggestions.empty()) {
     return;
   }
-#if !BUILDFLAG(IS_QTWEBENGINE)
   if (context.filling_product == FillingProduct::kCreditCard) {
     // TODO(crbug.com/41484171): Move to payments_suggestion_generator_util.cc.
     autofill_metrics::LogSuggestionsCount(
@@ -513,7 +513,6 @@ void LogSuggestionsCount(const SuggestionsContext& context,
                               }),
         FillingProduct::kCreditCard);
   }
-#endif
   if (context.filling_product == FillingProduct::kAddress) {
     // TODO(crbug.com/41484171): Move to address_suggestion_generator.cc.
     autofill_metrics::LogSuggestionsCount(
@@ -527,8 +526,6 @@ void LogSuggestionsCount(const SuggestionsContext& context,
   }
 }
 
-
-#if !BUILDFLAG(IS_QTWEBENGINE)
 // Returns whether suggestions should be suppressed for the given reason.
 bool ShouldSuppressSuggestions(SuppressReason suppress_reason,
                                LogManager* log_manager) {
@@ -568,7 +565,6 @@ void MaybeAddAddressSuggestionStrikes(AutofillClient& client,
   }
 #endif
 }
-#endif
 
 // Returns what `FillingProduct`s should be asked for filling given this
 // `trigger_source`.
@@ -605,6 +601,7 @@ FillingProductSet GetFillingProductsToSuggest(
       return {FillingProduct::kNone};
   }
 }
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
 // Populates all the fields (except for ablation study related fields) in
 // `SuggestionsContext` based on the given params.
@@ -1302,15 +1299,17 @@ void BrowserAutofillManager::OnAskForValuesToFillImpl(
     external_delegate_->OnSuggestionsReturned(field, suggestions);
     return;
   }
+#endif
 
   // TODO(crbug.com/409962888): Cleanup once the new logic is launched.
   if (!base::FeatureList::IsEnabled(
           features::kAutofillNewSuggestionGeneration)) {
     GenerateSuggestionsAndMaybeShowUIPhase1(form, field, trigger_source,
-                                            suggestion_generation_start_time);f
+                                            suggestion_generation_start_time);
     return;
   }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   SuggestionsContext context = BuildSuggestionsContext(
       form, form_structure, field, autofill_field, trigger_source,
       GetAcUnrecognizedBehavior(client()));
@@ -1542,6 +1541,8 @@ void BrowserAutofillManager::GenerateSuggestionsAndMaybeShowUIPhase1(
     const FormFieldData& field,
     AutofillSuggestionTriggerSource trigger_source,
     base::TimeTicks suggestion_generation_start_time) {
+
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // In case we cannot fetch the parsed `FormStructure` and `AutofillField`, we
   // still need to offer Autocomplete.
   // TODO(crbug.com/433224307): Consider early returning here when the cache
@@ -1549,13 +1550,14 @@ void BrowserAutofillManager::GenerateSuggestionsAndMaybeShowUIPhase1(
   AutofillField* autofill_field =
       FindMutableFormAndField(form.global_id(), field.global_id())
           .autofill_field;
+#endif
 
   auto generate_suggestions_and_maybe_show_ui_phase2 = base::BindOnce(
       &BrowserAutofillManager::GenerateSuggestionsAndMaybeShowUIPhase2,
       weak_ptr_factory_.GetWeakPtr(), form, field, trigger_source,
       suggestion_generation_start_time);
 
-#if  !BUILDFLAG(IS_QTWEBENGINE)
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // `otp_manager_` may not be instantiated on all platforms. If a focused field
   // is not classified, `autofill_field` is null but the field may be filled by
   // autocomplete.
@@ -1708,11 +1710,8 @@ void BrowserAutofillManager::GenerateSuggestionsAndMaybeShowUIPhase2(
       form, form_structure, field, autofill_field, client(),
       std::move(on_suggestions_returned));
 #else
-  // OnGeneratedPlusAddressAndSingleFieldFillSuggestions(
-  //     AutofillPlusAddressDelegate::SuggestionContext::kAutocomplete,
-  //     form, field, std::move(callback),
-  //     /*plus_address_suggestions=*/{},
-  //     /*single_field_suggestions=*/{});
+  OnGeneratedSingleFieldFillSuggestions(form, field, std::move(callback),
+                                        /*single_field_suggestions=*/{});
 #endif  // !BUILDFLAG(IS_QTWEBENGINE)
 }
 

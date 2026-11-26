@@ -883,6 +883,9 @@ void AutofillManager::ParseFormsAsyncCommon(
   // (3) Updating the form cache.
   RunMlModels(AsyncContext(*this, std::move(forms)),
               std::move(run_heuristics_and_update_cache));
+#else
+  std::move(run_heuristics_and_update_cache)
+       .Run(AsyncContext(*this, std::move(forms)));
 #endif
 }
 

@@ -146,6 +146,7 @@ void FormInteractionsUkmLogger::LogSuggestionAccepted(
       .Record(autofill_client_->GetUkmRecorder());
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 void FormInteractionsUkmLogger::LogDidFillSuggestion(
     ukm::SourceId ukm_source_id,
     const FormStructure& form,
@@ -166,6 +167,7 @@ void FormInteractionsUkmLogger::LogDidFillSuggestion(
       .SetFieldSignature(HashFieldSignature(field.GetFieldSignature()))
       .Record(autofill_client_->GetUkmRecorder());
 }
+#endif
 
 void FormInteractionsUkmLogger::LogEditedAutofilledFieldAtSubmission(
     ukm::SourceId ukm_source_id,

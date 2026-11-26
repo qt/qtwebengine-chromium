@@ -18,12 +18,16 @@
 #include "base/memory/stack_allocated.h"
 #include "base/time/time.h"
 #include "components/autofill/core/browser/data_model/addresses/autofill_profile.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/autofill/core/browser/data_model/payments/credit_card.h"
+#endif
 #include "components/autofill/core/browser/field_types.h"
 #include "components/autofill/core/browser/filling/filling_product.h"
 #include "components/autofill/core/browser/form_types.h"
 #include "components/autofill/core/browser/metrics/form_events/form_events.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/autofill/core/browser/payments/payments_autofill_client.h"
+#endif
 #include "components/autofill/core/browser/suggestions/suggestion_hiding_reason.h"
 #include "components/autofill/core/browser/ui/autofill_image_fetcher_base.h"
 #include "components/autofill/core/browser/ui/payments/autofill_progress_ui_type.h"
@@ -596,10 +600,12 @@ class AutofillMetrics {
   static void LogCardUnmaskAuthenticationSelectionDialogShown(
       size_t number_of_challenge_options);
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   static void LogCreditCardInfoBarMetric(
       InfoBarMetric metric,
       bool is_uploading,
       payments::PaymentsAutofillClient::SaveCreditCardOptions options);
+#endif
   static void LogScanCreditCardPromptMetric(ScanCreditCardPromptMetric metric);
   static void LogProgressDialogResultMetric(
       bool is_canceled_by_user,
@@ -621,10 +627,12 @@ class AutofillMetrics {
 
   static void LogServerQueryMetric(ServerQueryMetric metric);
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Logs |event| to the unmask prompt events histogram.
   static void LogUnmaskPromptEvent(UnmaskPromptEvent event,
                                    bool has_valid_nickname,
                                    CreditCard::RecordType card_type);
+#endif
 
   // Logs |event| to cardholder name fix flow prompt events histogram.
   static void LogCardholderNameFixFlowPromptEvent(
@@ -649,6 +657,7 @@ class AutofillMetrics {
   static void LogTimeBeforeAbandonUnmasking(base::TimeDelta duration,
                                             bool has_valid_nickname);
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Logs |result| to the get real pan result histogram. |card_type| indicates
   // the type of the credit card that the request fetched.
   static void LogRealPanResult(
@@ -668,6 +677,7 @@ class AutofillMetrics {
       base::TimeDelta duration,
       payments::PaymentsAutofillClient::PaymentsRpcResult result,
       payments::PaymentsAutofillClient::PaymentsRpcCardType card_type);
+#endif
 
   // This should be called when a form that has been Autofilled is submitted.
   // |duration| should be the time elapsed between form load and submission.
@@ -702,6 +712,7 @@ class AutofillMetrics {
   static void LogFormFillDuration(const std::string& metric,
                                   base::TimeDelta duration);
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Logs various metrics about the local and server cards associated with a
   // profile. This should be called each time a new chrome profile is launched.
   static void LogStoredCreditCardMetrics(
@@ -709,6 +720,7 @@ class AutofillMetrics {
       const std::vector<std::unique_ptr<CreditCard>>& server_cards,
       size_t server_card_count_with_card_art_image,
       base::TimeDelta disused_data_threshold);
+#endif
 
   // Logs the number of autofill credit card suggestions suppressed because they
   // have not been used for a long time and are expired. Note that these cards
@@ -881,12 +893,14 @@ class AutofillMetrics {
       FieldType server_type,
       FieldType heuristic_types);
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // Returns the histogram string for the passed in
   // `payments::PaymentsAutofillClient::PaymentsRpcCardType` or
   // `CreditCard::RecordType`, starting with a period.
   static std::string_view GetHistogramStringForCardType(
       std::variant<payments::PaymentsAutofillClient::PaymentsRpcCardType,
                    CreditCard::RecordType> card_type);
+#endif
 
   // Logs the Autofill2_FieldInfoAfterSubmission UKM event after the form is
   // submitted and uploaded for votes to the crowdsourcing server.
@@ -930,11 +944,13 @@ int GetFieldTypeUserEditStatusMetric(
     AutofillMetrics::AutofilledFieldUserEditingStatusMetric metric);
 #endif
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 std::string GetCreditCardTypeSuffix(
     payments::PaymentsAutofillClient::PaymentsRpcCardType card_type);
 
 const std::string_view PaymentsRpcResultToMetricsSuffix(
     payments::PaymentsAutofillClient::PaymentsRpcResult result);
+#endif
 
 }  // namespace autofill
 #endif  // COMPONENTS_AUTOFILL_CORE_BROWSER_METRICS_AUTOFILL_METRICS_H_

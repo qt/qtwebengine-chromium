@@ -238,6 +238,7 @@ void AutofillMetrics::LogCardUnmaskAuthenticationSelectionDialogShown(
       number_of_challenge_options, /*exclusive_max=*/10);
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 // static
 void AutofillMetrics::LogCreditCardInfoBarMetric(
     InfoBarMetric metric,
@@ -279,6 +280,7 @@ void AutofillMetrics::LogCreditCardInfoBarMetric(
                                   metric, NUM_INFO_BAR_METRICS);
   }
 }
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
 // static
 void AutofillMetrics::LogScanCreditCardPromptMetric(
@@ -339,6 +341,7 @@ std::string_view AutofillMetrics::GetDialogTypeStringForLogging(
   }
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 // static
 void AutofillMetrics::LogUnmaskPromptEvent(UnmaskPromptEvent event,
                                            bool has_valid_nickname,
@@ -352,6 +355,7 @@ void AutofillMetrics::LogUnmaskPromptEvent(UnmaskPromptEvent event,
                                   event, NUM_UNMASK_PROMPT_EVENTS);
   }
 }
+#endif
 
 // static
 void AutofillMetrics::LogCardholderNameFixFlowPromptEvent(
@@ -420,6 +424,7 @@ void AutofillMetrics::LogTimeBeforeAbandonUnmasking(base::TimeDelta duration,
   }
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 // static
 void AutofillMetrics::LogRealPanResult(PaymentsRpcResult result,
                                        PaymentsRpcCardType card_type) {
@@ -570,6 +575,7 @@ void AutofillMetrics::LogUnmaskingDuration(base::TimeDelta duration,
                                   card_type_suffix + "." + result_suffix,
                               duration);
 }
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
 // static
 void AutofillMetrics::LogEditedAutofilledFieldAtSubmission(
@@ -698,6 +704,7 @@ void AutofillMetrics::LogFormFillDuration(const std::string& metric,
                                 base::Minutes(10), 50);
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 // static
 void AutofillMetrics::LogStoredCreditCardMetrics(
     const std::vector<std::unique_ptr<CreditCard>>& local_cards,
@@ -722,7 +729,6 @@ void AutofillMetrics::LogStoredCreditCardMetrics(
     }
   }
 
-#if !BUILDFLAG(IS_QTWEBENGINE)
   // Iterate over all of the cards and gather metrics.
   const base::Time now = AutofillClock::Now();
   for (const CreditCard* card : credit_cards) {
@@ -761,7 +767,6 @@ void AutofillMetrics::LogStoredCreditCardMetrics(
         NOTREACHED();
     }
   }
-#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
   // Calculate some summary info.
   const size_t num_cards = num_local_cards + num_server_cards;
@@ -812,6 +817,7 @@ void AutofillMetrics::LogStoredCreditCardMetrics(
       "Autofill.StoredCreditCardCount.Server.WithCardArtImage",
       server_card_count_with_card_art_image);
 }
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
 // static
 void AutofillMetrics::LogNumberOfCreditCardsSuppressedForDisuse(
@@ -1514,6 +1520,7 @@ const std::string_view PaymentsRpcResultToMetricsSuffix(
   return "";
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 // static
 std::string_view AutofillMetrics::GetHistogramStringForCardType(
     std::variant<PaymentsRpcCardType, CreditCard::RecordType> card_type) {
@@ -1541,6 +1548,7 @@ std::string_view AutofillMetrics::GetHistogramStringForCardType(
 
   return "";
 }
+#endif
 
 // static
 void AutofillMetrics::LogDeleteAddressProfileFromPopup(

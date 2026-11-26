@@ -468,8 +468,6 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
   const bool is_update = !trigger_field.has_value();
   CHECK(!*ignore_focus_loss || is_update)
       << "Ignoring focus loss is only supported for updates";
-#if !BUILDFLAG(IS_QTWEBENGINE)
-
   if ((!is_update && !trigger_field->is_focusable()) ||
       !manager_->driver().CanShowAutofillUi()) {
     manager_->client().HideSuggestions(SuggestionHidingReason::kStaleData,
@@ -477,6 +475,7 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
     return;
   }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   PossiblyRemoveAutofillWarnings(suggestions);
 #endif
 
@@ -495,7 +494,6 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
   shown_suggestion_types_ = base::ToVector(suggestions, &Suggestion::type);
   const FillingProduct new_product = GetMainFillingProduct();
 
-#if !BUILDFLAG(IS_QTWEBENGINE)
   if (suggestions.empty() && !IsAtMemoryTriggerSource(trigger_source)) {
     OnAutofillAvailabilityEvent(
         mojom::AutofillSuggestionAvailability::kNoSuggestions);
@@ -508,7 +506,6 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
       return;
     }
   }
-#endif
 
   // Send to display.
   if (is_update) {

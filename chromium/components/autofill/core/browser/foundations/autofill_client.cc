@@ -267,11 +267,13 @@ bool AutofillClient::ShouldFormatForLargeKeyboardAccessory() const {
 const AutofillAblationStudy& AutofillClient::GetAblationStudy() const {
   return AutofillAblationStudy::disabled_study();
 }
+#endif
 
 bool AutofillClient::IsAndroidLargeFormFactor() const {
   return false;
 }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #if BUILDFLAG(IS_ANDROID)
 void AutofillClient::ShowAtMemoryBottomSheet(
     base::span<const Suggestion> suggestions,

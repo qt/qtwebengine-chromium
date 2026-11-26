@@ -289,7 +289,8 @@ R RouteToAgent(AutofillDriverRouter& router,
 // the browser form's FormData::version.
 template <typename... RouterArgs,
           typename... ManagerArgs,
-          typename... ActualArgs>
+          typename... ActualArgs,
+          typename... ManagerFunArgs>
 void RouteToManager(
     ContentAutofillDriver& source,
     AutofillDriverRouter& router,
@@ -297,8 +298,7 @@ void RouteToManager(
         AutofillDriverRouter::RoutedCallback<ManagerArgs...>,
         autofill::AutofillDriver& source,
         RouterArgs...),
-    void (AutofillManager::*manager_fun)(ManagerArgs...,
-                                         AutofillManager::RendererEventPassKey),
+    void (AutofillManager::*manager_fun)(ManagerFunArgs...),
     ActualArgs&&... args) {
   if (!bad_message::CheckArgs(args...) ||
       !bad_message::CheckFrameNotPrerendering(source.render_frame_host())) {

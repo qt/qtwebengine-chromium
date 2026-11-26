@@ -36,7 +36,11 @@ struct MatchInfo {
     kName = 0,
     kHighQualityLabel = 1,
     kLowQualityLabel = 2
+#if defined(IS_REQUIRED_SUPPORTED) && !BUILDFLAG(IS_QTWEBENGINE)
   } matched_attribute = internal::IsRequired();
+#else
+  } matched_attribute;
+#endif
   // TODO(crbug.com/320965828): Add other details such as the regex that
   // matched or how well the regex matched to improve match prioritization.
 };
