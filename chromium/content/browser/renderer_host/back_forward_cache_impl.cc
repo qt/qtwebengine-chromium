@@ -1294,6 +1294,26 @@ size_t BackForwardCacheImpl::Prune(size_t limit, NotRestoredReason reason) {
   return EnforceCacheSizeLimitInternal(limit, reason);
 }
 
+namespace {
+
+// Returns true if `rfh` is currently being restored by an in-flight
+// NavigationRequest of its frame tree node.
+bool IsBeingRestoredByInFlightNavigation(RenderFrameHostImpl* rfh) {
+  if (!rfh) {
+    return false;
+  }
+  FrameTreeNode* ftn = rfh->frame_tree_node();
+  if (!ftn || !ftn->IsMainFrame() || !ftn->frame_tree().is_primary()) {
+    return false;
+  }
+
+  NavigationRequest* request = ftn->navigation_request();
+  return request &&
+         request->GetRenderFrameHostRestoredFromBackForwardCache() == rfh;
+}
+
+}  // namespace
+
 size_t BackForwardCacheImpl::EnforceCacheSizeLimitInternal(
     size_t limit,
     BackForwardCacheMetrics::NotRestoredReason reason) {
@@ -1319,6 +1339,11 @@ size_t BackForwardCacheImpl::EnforceCacheSizeLimitInternal(
     RenderFrameHostImpl* rfh = stored_entry->render_frame_host();
     // Skip the entry if it's already evicted.
     if (rfh->is_evicted_from_back_forward_cache()) {
+      continue;
+    }
+    // Skip the entry if an in-flight navigation is currently restoring it, so
+    // cache-size pruning never cancels or restarts an active BFCache restore.
+    if (IsBeingRestoredByInFlightNavigation(rfh)) {
       continue;
     }
     // Skip the entry if it doesn't have foregrounded progress and the eviction
@@ -1365,6 +1390,9 @@ size_t BackForwardCacheImpl::EnforceCacheSizeLimitInternal(
   if (
       // the prioritized entry is set
       prioritized_entry_ != entries_.end() &&
+      // it is not currently being restored by an in-flight navigation
+      !IsBeingRestoredByInFlightNavigation(
+          prioritized_entry_->get()->render_frame_host()) &&
       // the cache limit is 0 (e.g. due to critical memory pressure)
       limit == 0 &&
       // the level is `prioritize-unless-should-clear-all-and-no-eviction`
