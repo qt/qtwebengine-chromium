@@ -1153,6 +1153,22 @@
       ]
     },
     {
+      "id": 158,
+      "description": "The latest Intel drivers for Haswell, Broadwell and Skylake crash in igd11dxva64.dll during D3D11 video decoding: https://bugreports.qt.io/browse/QTBUG-152893",
+      "os": {
+        "type": "win"
+      },
+      "vendor_id": "0x8086",
+      "intel_gpu_series": [
+        "haswell",
+        "broadwell",
+        "skylake"
+      ],
+      "features": [
+        "accelerated_video_decode"
+      ]
+    },
+    {
       "id": 161,
       "cr_bugs": [890688],
       "description": "Newer Mesa drivers experience visual corruption on very old hardware",
