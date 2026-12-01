@@ -75,6 +75,7 @@ Queue::Queue(Device* device, const QueueDescriptor* descriptor) : QueueBase(devi
 }
 
 MaybeError Queue::SubmitImpl(uint32_t commandCount, CommandBufferBase* const* commands) {
+    const OpenGLFunctions& gl = ToBackend(GetDevice())->GetGL();
     TRACE_EVENT_BEGIN0(GetDevice()->GetPlatform(), Recording, "CommandBufferGL::Execute");
     for (uint32_t i = 0; i < commandCount; ++i) {
         DAWN_TRY(ToBackend(commands[i])->Execute());
@@ -195,9 +196,11 @@ ResultOrError<bool> Queue::WaitForQueueSerialImpl(ExecutionSerial serial, Nanose
         switch (result) {
             case EGL_TIMEOUT_EXPIRED:
                 return false;
-            case EGL_CONDITION_SATISFIED:
+            case EGL_CONDITION_SATISFIED: {
+                const OpenGLFunctions& gl = ToBackend(GetDevice())->GetGL();
                 DAWN_TRY(CheckGraphicsResetStatus(gl, "Waiting for a queue serial"));
                 return true;
+            }
             default:
                 DAWN_UNREACHABLE();
         }
@@ -250,11 +253,11 @@ ResultOrError<Ref<SharedFence>> Queue::GetOrCreateSharedFence(ExecutionSerial la
     }
 
     Device* device = ToBackend(GetDevice());
+    const OpenGLFunctions& gl = device->GetGL();
     // The shared fence lets another API read the resources written so far, so check for
     // unchecked GL errors first.
     DAWN_TRY(CheckPendingErrorBeforeUserVisibleData(
         gl, "Unchecked OpenGL calls before exporting a shared fence"));
-
 
     if (sync == nullptr) {
         DisplayEGL* display = ToBackend(device->GetPhysicalDevice())->GetDisplay();
@@ -265,7 +268,6 @@ ResultOrError<Ref<SharedFence>> Queue::GetOrCreateSharedFence(ExecutionSerial la
     // If we are sharing this sync externally, make sure to flush all commands.
     // The FD cannot be queried before the flush and clients may hang if they try to wait on the
     // sync.
-    const OpenGLFunctions& gl = device->GetGL();
     DAWN_GL_TRY(gl, Flush());
 
     SystemHandle handle;
@@ -314,6 +316,7 @@ ResultOrError<ExecutionSerial> Queue::CheckAndUpdateCompletedSerials() {
             // A fence also signals when the GPU work before it was discarded by a GPU reset, so
             // check for a reset before results of that work (e.g. mapped buffers) become
             // visible to the application.
+            const OpenGLFunctions& gl = ToBackend(GetDevice())->GetGL();
             DAWN_TRY(CheckGraphicsResetStatus(gl, "Completing a queue serial"));
         }
         return fenceSerial;

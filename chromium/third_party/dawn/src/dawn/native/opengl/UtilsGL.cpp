@@ -32,6 +32,7 @@
 #include "dawn/common/Assert.h"
 #include "dawn/common/Log.h"
 #include "dawn/native/EnumMaskIterator.h"
+#include "dawn/native/ErrorInjector.h"
 #include "dawn/native/opengl/OpenGLFunctions.h"
 
 namespace dawn::native::opengl {
@@ -269,7 +270,7 @@ MaybeError CheckError(const OpenGLFunctions& gl,
     DebugLog(file, function, line) << message;
 
     if (contextLost) {
-        return DAWN_BACKEND_DEVICE_LOST_ERROR(message);
+        return DAWN_DEVICE_LOST_ERROR(message);
     }
     switch (error) {
         case GL_OUT_OF_MEMORY:
@@ -290,9 +291,9 @@ MaybeError CheckGraphicsResetStatus(const OpenGLFunctions& gl, const char* descr
     if (status == GL_NO_ERROR) [[likely]] {
         return {};
     }
-    return DAWN_BACKEND_DEVICE_LOST_ERROR(std::string(description) +
-                                          ": the OpenGL context was reset with status " +
-                                          GLResetStatusAsString(status));
+    return DAWN_DEVICE_LOST_ERROR(std::string(description) +
+                                  ": the OpenGL context was reset with status " +
+                                  GLResetStatusAsString(status));
 }
 
 }  // namespace dawn::native::opengl
