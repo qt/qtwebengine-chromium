@@ -233,10 +233,11 @@ class CrxInstaller : public SandboxedUnpackerClient {
   void set_off_store_install_allow_reason(OffStoreInstallAllowReason reason) {
     off_store_install_allow_reason_ = reason;
   }
-
+#if !BUILDFLAG(IS_QTWEBENGINE)
   void set_page_ordinal(const syncer::StringOrdinal& page_ordinal) {
     page_ordinal_ = page_ordinal;
   }
+#endif
 
   void set_error_on_unsupported_requirements(bool val) {
     error_on_unsupported_requirements_ = val;
@@ -471,8 +472,10 @@ class CrxInstaller : public SandboxedUnpackerClient {
   // to false.
   bool delete_source_;
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   // The ordinal of the NTP apps page `extension_` will be shown on.
   syncer::StringOrdinal page_ordinal_;
+#endif
 
   // A copy of the unmodified original manifest, before any transformations like
   // localization have taken place.
@@ -562,7 +565,9 @@ class CrxInstaller : public SandboxedUnpackerClient {
   // Checks that may run before installing the extension.
   std::unique_ptr<PreloadCheck> policy_check_;
   std::unique_ptr<PreloadCheck> requirements_check_;
+#if !BUILDFLAG(IS_QTWEBENGINE)
   std::unique_ptr<PreloadCheck> blocklist_check_;
+#endif
 
   // Runs the above checks.
   std::unique_ptr<PreloadCheckGroup> check_group_;

@@ -9,7 +9,9 @@
 #include "base/values.h"
 #include "components/crx_file/id_util.h"
 #include "components/enterprise/browser/reporting/common_pref_names.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/policy/core/common/cloud/cloud_policy_client_types.h"
+#endif
 #include "components/prefs/pref_service.h"
 #include "components/supervised_user/core/common/pref_names.h"
 #include "components/user_prefs/user_prefs.h"
@@ -47,6 +49,7 @@ bool IsExtensionInstallBlockedByPolicy(
     const std::string& update_url,
     const Manifest::Type manifest_type,
     const PermissionSet& required_permissions) {
+#if !BUILDFLAG(IS_QTWEBENGINE)
   switch (mode) {
     case ManagedInstallationMode::kBlocked:
     case ManagedInstallationMode::kRemoved:
@@ -75,6 +78,7 @@ bool IsExtensionInstallBlockedByPolicy(
           extension_id, update_url, required_permissions)) {
     return true;
   }
+#endif
 
   return false;
 }
@@ -151,12 +155,14 @@ ExtensionInstallStatus PerformSynchronousChecks(
 
   // Check if it's possible for the extension to be requested.
   if (is_blocked_by_policy) {
+ #if !BUILDFLAG(IS_QTWEBENGINE)
     // The ability to request extension installs is not available if the
     // extension request policy is disabled.
     if (!prefs->GetBoolean(
             enterprise_reporting::kCloudExtensionRequestEnabled)) {
       return kBlockedByPolicy;
     }
+#endif
 
     // An extension which is explicitly blocked by enterprise policy can't be
     // requested anymore.
@@ -185,11 +191,12 @@ ExtensionInstallStatus PerformSynchronousChecks(
   // By doing so, user can still request an installed and policy blocked
   // extension.
   if (is_blocked_by_policy) {
+ #if !BUILDFLAG(IS_QTWEBENGINE)
     if (prefs->GetDict(enterprise_reporting::kCloudExtensionRequestIds)
             .Find(extension_id)) {
       return kRequestPending;
     }
-
+#endif
     return kCanRequest;
   }
 

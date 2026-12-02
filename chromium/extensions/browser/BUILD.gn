@@ -890,8 +890,6 @@ jumbo_source_set("browser_sources") {
       "blocklist_state_fetcher.h",
       "null_app_sorting.cc",
       "null_app_sorting.h",
-      "sandboxed_unpacker.cc",
-      "sandboxed_unpacker.h",
       "uninstall_reason.h",
       "unpacked_installer.cc",
       "update_observer.h",
@@ -909,8 +907,6 @@ jumbo_source_set("browser_sources") {
       "//components/back_forward_cache",
       "//components/content_settings/core/browser",
       "//components/content_settings/core/common",
-      "//components/crx_file",
-      "//components/crx_file:crx_creator",
       "//components/javascript_dialogs",
       "//components/permissions",
       "//components/pref_registry",
@@ -961,6 +957,10 @@ source_set("crx_installer") {
     "//extensions/common",
     "//extensions/strings",
   ]
+
+  if (is_qtwebengine) {
+    deps -= [ "//components/sync/model" ]
+  }
 
   if (is_chromeos) {
     deps += [ "//components/user_manager" ]

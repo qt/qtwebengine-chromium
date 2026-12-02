@@ -35,11 +35,15 @@
 #include "components/enterprise/browser/reporting/common_pref_names.h"
 #include "components/keyed_service/content/browser_context_keyed_service_shutdown_notifier_factory.h"
 #include "components/keyed_service/core/keyed_service_shutdown_notifier.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/policy/core/common/cloud/cloud_policy_manager.h"
+#endif
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/safe_browsing/buildflags.h"
+#if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
 #include "components/safe_browsing/content/browser/safe_browsing_navigation_observer_manager.h"
+#endif
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
@@ -76,7 +80,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "url/gurl.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/enterprise/browser/promotion/promotion_prefs.h"
 #include "components/enterprise/promotion_types.h"
 #endif  //! BUILDFLAG(IS_ANDROID)
@@ -87,7 +91,9 @@
 
 static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
 
+#if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
 using safe_browsing::SafeBrowsingNavigationObserverManager;
+#endif
 
 namespace extensions {
 
@@ -357,7 +363,7 @@ ExtensionInstallStatus AddExtensionToPendingList(
       status != kBlockedByPolicy && status != kForceInstalled) {
     return status;
   }
-
+#if !BUILDFLAG(IS_QTWEBENGINE)
   PrefService* prefs = user_prefs::UserPrefs::Get(browser_context);
   ScopedDictPrefUpdate pending_requests_update(
       prefs, enterprise_reporting::kCloudExtensionRequestIds);
@@ -370,6 +376,7 @@ ExtensionInstallStatus AddExtensionToPendingList(
                      justification);
   }
   pending_requests_update->Set(id, std::move(request_data));
+#endif
   // Query the new extension install status again. It should be changed from
   // |kCanRequest| to |kRequestPending| if the id has been added into pending
   // list successfully. Otherwise, it shouldn't be changed.
@@ -444,7 +451,7 @@ bool IsAppLauncherEnabled() {
 #endif
 }
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 api::webstore_private::PromotionType WebstorePromotionBannerPrefToApiResult(
     enterprise::PromotionType pref) {
   switch (pref) {
@@ -457,7 +464,7 @@ api::webstore_private::PromotionType WebstorePromotionBannerPrefToApiResult(
   }
   NOTREACHED();
 }
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 
 }  // namespace
 
@@ -1582,7 +1589,7 @@ WebstorePrivateGetMV2DeprecationStatusFunction::Run() {
           api::webstore_private::MV2DeprecationStatus::kHardDisable)));
 }
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 WebstorePrivateShouldShowEnterprisePromotionBannerFunction::
     WebstorePrivateShouldShowEnterprisePromotionBannerFunction() = default;
 WebstorePrivateShouldShowEnterprisePromotionBannerFunction::
@@ -1698,6 +1705,6 @@ WebstorePrivateOnEnterprisePromoClickFunction::Run() {
                                 enterprise::CwsPromotionBannerEvent::kClicked);
   return RespondNow(NoArguments());
 }
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 
 }  // namespace extensions

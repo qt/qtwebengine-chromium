@@ -45,4 +45,14 @@ source_set("webstore_private") {
     "//extensions/strings",
     "//ui/base",
   ]
+
+ if (is_qtwebengine) {
+    deps -= [
+      "//components/enterprise",
+      "//components/enterprise/browser/promotion:prefs",
+      "//components/policy/core/common",
+      "//components/policy/proto",
+      "//components/safe_browsing/content/browser",
+    ]
+ }
 }

@@ -171,6 +171,7 @@ void UpdateDataProvider::InstallUpdateCallback(
     return;
   }
 
+  #if !BUILDFLAG(IS_QTWEBENGINE)
   // Error codes are converted into integers and may collide with codes from
   // other embedders. However, for any given extension ID, there should be only
   // one embedder, so the server should be able to figure it out.
@@ -194,6 +195,7 @@ void UpdateDataProvider::InstallUpdateCallback(
                 std::move(callback).Run(result);
               },
               std::move(update_client_callback)));
+#endif
 }
 
 }  // namespace extensions

@@ -13,7 +13,9 @@
 #include "base/memory/raw_ptr.h"
 #include "base/values.h"
 #include "build/build_config.h"
+#if !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/policy/proto/device_management_backend.pb.h"
+#endif
 #include "extensions/browser/active_install_data.h"
 #include "extensions/browser/api/webstore_private/extension_install_status.h"
 #include "extensions/browser/extension_function.h"
@@ -26,9 +28,9 @@
 #include "extensions/common/api/webstore_private.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 #include "components/enterprise/browser/promotion/promotion_eligibility_checker.h"  // nogncheck
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 
 static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
 
@@ -105,7 +107,7 @@ class WebstorePrivateBeginInstallWithManifest3Function
 
   void RequestExtensionApproval(content::WebContents* web_contents);
 
-#if BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
   // Called when the parent access flow on Android desktop completes to show the
   // browser parent approval permission dialog.
   void OnParentAuthenticationDone(content::WebContents* web_contents,
@@ -411,7 +413,7 @@ class WebstorePrivateGetMV2DeprecationStatusFunction
   ExtensionFunction::ResponseAction Run() override;
 };
 
-#if !BUILDFLAG(IS_ANDROID)
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 class WebstorePrivateShouldShowEnterprisePromotionBannerFunction
     : public ExtensionFunction {
  public:
@@ -482,7 +484,7 @@ class WebstorePrivateOnEnterprisePromoClickFunction : public ExtensionFunction {
   ResponseAction Run() override;
 };
 
-#endif  // !BUILDFLAG(IS_ANDROID)
+#endif  // !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_QTWEBENGINE)
 
 }  // namespace extensions
 
