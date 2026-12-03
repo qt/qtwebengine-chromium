@@ -146,10 +146,11 @@ const base::FeatureParam<bool> kCsdCreditCardFormEnableDetectionTrigger{
 BASE_FEATURE(kClientSideDetectionForcedLlamaRedirectChainKillswitch,
              base::FEATURE_DISABLED_BY_DEFAULT);
 
-BASE_FEATURE(kClientSideDetectionImageEmbeddingMatch,
 #if BUILDFLAG(IS_ANDROID)
+BASE_FEATURE(kClientSideDetectionImageEmbeddingMatch,
              base::FEATURE_ENABLED_BY_DEFAULT);
 #else
+BASE_FEATURE(kClientSideDetectionImageEmbeddingMatch,
              base::FEATURE_DISABLED_BY_DEFAULT);
 #endif
 const base::FeatureParam<bool> kCsdImageEmbeddingMatchWithIntelligentScan{
@@ -246,20 +247,23 @@ BASE_FEATURE_PARAM(base::TimeDelta,
                    &kEnableBlockV8OptimizerOnUnfamiliarSitesForEsbClients,
                    base::Hours(24));
 
-BASE_FEATURE(kEnhancedFieldsForSecOps,
 #if BUILDFLAG(IS_IOS) || BUILDFLAG(IS_ANDROID)
+BASE_FEATURE(kEnhancedFieldsForSecOps,
              base::FEATURE_DISABLED_BY_DEFAULT);
 #else
+BASE_FEATURE(kEnhancedFieldsForSecOps,
              base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
 
-BASE_FEATURE(kEnhancedSafeBrowsingPromo,
 #if BUILDFLAG(IS_IOS)
+BASE_FEATURE(kEnhancedSafeBrowsingPromo,
              base::FEATURE_ENABLED_BY_DEFAULT
-#else
-             base::FEATURE_DISABLED_BY_DEFAULT
-#endif
 );
+#else
+BASE_FEATURE(kEnhancedSafeBrowsingPromo,
+             base::FEATURE_DISABLED_BY_DEFAULT
+);
+#endif
 
 BASE_FEATURE(kEnterpriseFileSystemAccessDeepScan,
              base::FEATURE_ENABLED_BY_DEFAULT);
@@ -450,13 +454,15 @@ BASE_FEATURE(kSavePasswordHashFromProfilePicker,
 BASE_FEATURE(kShowManualNotificationRevocationsSafetyHub,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
-BASE_FEATURE(kShowWarningsForSuspiciousNotifications,
 #if BUILDFLAG(IS_ANDROID)
+BASE_FEATURE(kShowWarningsForSuspiciousNotifications,
              base::FEATURE_ENABLED_BY_DEFAULT
-#else
-             base::FEATURE_DISABLED_BY_DEFAULT
-#endif
 );
+#else
+BASE_FEATURE(kShowWarningsForSuspiciousNotifications,
+             base::FEATURE_DISABLED_BY_DEFAULT
+);
+#endif
 constexpr base::FeatureParam<int>
     kShowWarningsForSuspiciousNotificationsScoreThreshold{
         &kShowWarningsForSuspiciousNotifications,

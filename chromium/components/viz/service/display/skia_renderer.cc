@@ -133,13 +133,15 @@ BASE_FEATURE(kDumpWithoutCrashingOnMissingRenderPassBacking,
 // We make the assumption that there is usually, at most, one scanout render
 // pass backing (e.g. for the web contents) that may not always appear on
 // contiguous frames but maintains stable RenderPassRequirements.
-BASE_FEATURE(kReuseScanoutRenderPassBacking,
 #if BUILDFLAG(IS_WIN)
+BASE_FEATURE(kReuseScanoutRenderPassBacking,
              base::FEATURE_ENABLED_BY_DEFAULT
-#else
-             base::FEATURE_DISABLED_BY_DEFAULT
-#endif
 );
+#else
+BASE_FEATURE(kReuseScanoutRenderPassBacking,
+             base::FEATURE_DISABLED_BY_DEFAULT
+);
+#endif
 
 // Smallest unit that impacts anti-aliasing output. We use this to determine
 // when an exterior edge (with AA) has been clipped (no AA). The specific value
@@ -3839,7 +3841,7 @@ void SkiaRenderer::AllocateRenderPassResourceIfNeeded(
 }
 
 void SkiaRenderer::FlushOutputSurface() {
-  TRACE_EVENT("viz", __PRETTY_FUNCTION__);
+  TRACE_EVENT("viz", PRETTY_FUNCTION);
   auto sync_token = skia_output_surface_->Flush();
   lock_set_for_external_use_.UnlockResources(sync_token);
 }

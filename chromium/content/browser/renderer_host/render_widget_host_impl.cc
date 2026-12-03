@@ -2761,6 +2761,7 @@ void RenderWidgetHostImpl::ForwardDelegatedInkPoint(
     return;
   }
 
+#if BUILDFLAG(IS_WIN)
   TRACE_EVENT(
       "delegated_ink_trails",
       "RenderWidgetHostImpl::ForwardDelegatedInkPoint - forwarding "
@@ -2769,7 +2770,6 @@ void RenderWidgetHostImpl::ForwardDelegatedInkPoint(
       [&](perfetto::EventContext ctx) {
         ctx.AddDebugAnnotation("delegated point",
                                delegated_ink_point.ToString());
-#if BUILDFLAG(IS_WIN)
         aura::Window* root_window = view_->GetNativeView()->GetRootWindow();
         if (root_window) {
           const HWND hwnd = root_window->GetHost()->GetAcceleratedWidget();
@@ -2784,8 +2784,18 @@ void RenderWidgetHostImpl::ForwardDelegatedInkPoint(
           ctx.AddDebugAnnotation(
               "screen point", "Can't convert to screen point - no root window");
         }
-#endif
       });
+#else
+  TRACE_EVENT(
+      "delegated_ink_trails",
+      "RenderWidgetHostImpl::ForwardDelegatedInkPoint - forwarding "
+      "delegated ink point from browser.",
+      perfetto::Flow::Global(delegated_ink_point.trace_id()),
+      [&](perfetto::EventContext ctx) {
+        ctx.AddDebugAnnotation("delegated point",
+                               delegated_ink_point.ToString());
+      });
+#endif
 
   // Calling this will result in IPC calls to get |delegated_ink_point| to
   // viz. The decision to do this here was made with the understanding that
