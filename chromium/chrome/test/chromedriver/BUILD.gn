@@ -500,7 +500,7 @@ if (is_linux && !is_qtwebengine) {
         ]
       }
 
-      if (is_mac) {
+      if (is_mac || is_win) {
         sources += [ "//tools/v8_context_snapshot/qt_overrides.cc" ]
       }
     }
