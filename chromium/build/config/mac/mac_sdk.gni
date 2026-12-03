@@ -92,9 +92,11 @@ if (!use_system_xcode) {
   ]
 }
 
+mac_use_xcode_symlinks = use_system_xcode && !is_qtwebengine && !is_qtpdf
+
 # RBE requires paths relative to source directory. When using system
 # Xcode, this is done by creating symbolic links in root_build_dir.
-if (use_system_xcode) {
+if (mac_use_xcode_symlinks) {
   sdk_info_args += [
     "--get_sdk_info",
     "--create_symlink_at",
@@ -109,7 +111,7 @@ _mac_sdk_result = exec_script(script_name, sdk_info_args, "scope")
 xcode_version = _mac_sdk_result.xcode_version
 xcode_version_int = _mac_sdk_result.xcode_version_int
 xcode_build = _mac_sdk_result.xcode_build
-if (mac_sdk_path == "" && use_system_xcode) {
+if (mac_sdk_path == "" && mac_use_xcode_symlinks) {
   mac_sdk_path = _mac_sdk_result.sdk_path
 }
 
