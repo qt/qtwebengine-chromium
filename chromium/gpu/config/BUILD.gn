@@ -154,7 +154,6 @@ component("config") {
     "//gpu/command_buffer/common",
     "//gpu/ipc/common:gpu_preferences_interface",
     "//gpu/vulkan:buildflags",
-    "//services/webnn/public/mojom:features",
     "//skia:buildflags",
     "//third_party/re2",
     "//third_party/vulkan-headers/src:vulkan_headers",

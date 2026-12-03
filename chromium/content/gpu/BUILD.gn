@@ -77,7 +77,6 @@ target(link_target_type, "gpu_sources") {
     "//services/service_manager/public/mojom",
     "//services/tracing/public/cpp",
     "//services/viz/privileged/mojom",
-    "//services/webnn/public/cpp",
     "//skia",
     "//third_party/angle:angle_gpu_info_util",
     "//ui/gfx/ipc",
@@ -88,6 +87,7 @@ target(link_target_type, "gpu_sources") {
   if (use_ml) {
     deps += [
       "//services/webnn:webnn_service",
+      "//services/webnn/public/cpp",
       "//services/webnn/public/mojom",
     ]
   }

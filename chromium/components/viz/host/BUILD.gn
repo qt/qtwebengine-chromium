@@ -68,6 +68,10 @@ viz_component("host") {
       "//services/webnn/public/mojom",
       "//components/ml/webnn:features",
     ]
+
+    if (is_win) {
+      deps += [ "//services/webnn/public/cpp:win" ]
+    }
   }
 
   if (is_apple) {
@@ -76,10 +80,6 @@ viz_component("host") {
 
   if (use_ozone) {
     deps += [ "//ui/ozone" ]
-  }
-
-  if (is_win) {
-    deps += [ "//services/webnn/public/cpp:win" ]
   }
 }
 

@@ -89,8 +89,10 @@
 #include "sandbox/policy/mojom/sandbox.mojom.h"
 #include "sandbox/policy/sandbox_type.h"
 #include "sandbox/policy/switches.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/buildflags.h"
 #include "services/webnn/webnn_switches.h"
+#endif
 #include "skia/buildflags.h"
 #include "third_party/blink/public/common/tokens/tokens.h"
 #include "ui/base/ui_base_features.h"
@@ -113,11 +115,15 @@
 #include "base/win/security_descriptor.h"
 #include "base/win/win_util.h"
 #include "components/app_launch_prefetch/app_launch_prefetch.h"
+#if BUILDFLAG(USE_ML)
 #include "content/browser/webnn/webnn_compiler_process_host.h"
+#endif
 #include "sandbox/policy/win/sandbox_win.h"
 #include "sandbox/win/src/sandbox_policy.h"
 #include "sandbox/win/src/window.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/cpp/ep_device_info.h"
+#endif
 #include "ui/gfx/win/rendering_window_manager.h"
 #endif
 
@@ -696,7 +702,7 @@ void GpuProcessHost::TerminateGpuProcess(const std::string& message) {
 }
 #endif  // BUILDFLAG(IS_OZONE)
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
 void GpuProcessHost::RequestWebNNCompilerContext(
     webnn::mojom::CreateContextOptionsPtr context_options,
     const webnn::ContextProperties& context_properties,

@@ -39,9 +39,11 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "services/viz/privileged/mojom/gl/info_collection_gpu_service.mojom.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/cpp/context_properties.h"
 #include "services/webnn/public/mojom/webnn_context_provider.mojom.h"
-#endif
+#endif  // BUILDFLAG(USE_ML)
+#endif  // BUILDFLAG(IS_WIN)
 
 namespace base {
 class Thread;
@@ -210,7 +212,7 @@ class GpuProcessHost final : public BrowserChildProcessHostDelegate,
 #if BUILDFLAG(IS_OZONE)
   void TerminateGpuProcess(const std::string& message) override;
 #endif
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
   void RequestWebNNCompilerContext(
       webnn::mojom::CreateContextOptionsPtr context_options,
       const webnn::ContextProperties& context_properties,
@@ -296,7 +298,7 @@ class GpuProcessHost final : public BrowserChildProcessHostDelegate,
 
   std::unique_ptr<viz::GpuHostImpl> gpu_host_;
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
   // Manages the WebNN Compiler utility process lifecycle.
   std::unique_ptr<WebNNCompilerProcessHost> webnn_compiler_process_host_;
 #endif

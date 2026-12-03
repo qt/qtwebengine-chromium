@@ -48,10 +48,12 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "services/viz/privileged/mojom/gl/info_collection_gpu_service.mojom.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/mojom/ep_package_info.mojom.h"
 #include "services/webnn/public/mojom/webnn_context_provider.mojom.h"
+#endif  // BUILDFLAG(USE_ML)
 #include "ui/gfx/mojom/dxgi_info.mojom.h"
-#endif
+#endif  // BUILDFLAG(IS_WIN)
 
 namespace gfx {
 struct FontRenderParams;
@@ -62,7 +64,7 @@ class GpuDiskCacheFactory;
 class GpuDiskCache;
 }  // namespace gpu
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
 namespace webnn {
 struct ContextProperties;
 struct EpDeviceInfo;
@@ -119,7 +121,7 @@ class VIZ_HOST_EXPORT GpuHostImpl : public mojom::GpuHost,
 #if BUILDFLAG(IS_OZONE)
     virtual void TerminateGpuProcess(const std::string& message) = 0;
 #endif
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
     // Requests the Browser to create a CompilerContext in the Compiler
     // process, launching it first if needed.
     virtual void RequestWebNNCompilerContext(
