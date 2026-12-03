@@ -654,6 +654,14 @@ jumbo_source_set("browser_sources") {
   ]
 
   if (!use_ml) {
+    sources -= [
+      "webnn_introspection_manager.cc",
+      "webnn_introspection_manager.h",
+    ]
+    public_deps -= [
+      "//services/webnn/public/cpp",
+      "//services/webnn/public/mojom:webnn_service_introspection",
+    ]
     deps -= [
       "//components/language_detection/content/browser",
       "//components/language_detection/content/common",

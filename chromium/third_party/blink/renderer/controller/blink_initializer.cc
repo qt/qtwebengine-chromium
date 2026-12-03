@@ -37,6 +37,7 @@
 #include "base/command_line.h"
 #include "base/task/single_thread_task_runner.h"
 #include "build/build_config.h"
+#include "components/ml/buildflags.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "partition_alloc/page_allocator.h"
 #include "third_party/blink/public/common/features.h"
@@ -60,7 +61,9 @@
 #include "third_party/blink/renderer/core/frame/display_cutout_client_impl.h"
 #include "third_party/blink/renderer/core/frame/local_frame.h"
 #include "third_party/blink/renderer/core/loader/loader_factory_for_frame.h"
+#if BUILDFLAG(USE_ML)
 #include "third_party/blink/renderer/modules/ml/webnn/webnn_introspection_impl.h"
+#endif
 #include "third_party/blink/renderer/platform/bindings/v8_per_isolate_data.h"
 #include "third_party/blink/renderer/platform/disk_data_allocator.h"
 #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
@@ -298,10 +301,12 @@ void BlinkInitializer::RegisterInterfaces(mojo::BinderMap& binders) {
           CrossThreadBindRepeating(&JavaScriptCallStackGenerator::Bind)),
       Platform::Current()->GetIOTaskRunner());
 
+#if BUILDFLAG(USE_ML)
   binders.Add<mojom::blink::WebNNIntrospection>(
       ConvertToBaseRepeatingCallback(
           CrossThreadBindRepeating(&WebNNIntrospectionImpl::BindReceiver)),
       main_thread_task_runner);
+#endif
 }
 
 void BlinkInitializer::RegisterMemoryWatchers(Platform* platform) {

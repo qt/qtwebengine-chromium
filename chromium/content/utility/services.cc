@@ -72,8 +72,10 @@
 #if BUILDFLAG(IS_WIN)
 #include "base/win/scoped_com_initializer.h"
 #include "sandbox/win/src/sandbox.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/mojom/webnn_compiler_service.mojom.h"
 #include "services/webnn/webnn_compiler_service_impl.h"
+#endif  // BUILDFLAG(USE_ML)
 extern sandbox::TargetServices* g_utility_target_services;
 #endif  // BUILDFLAG(IS_WIN)
 
@@ -300,10 +302,12 @@ auto RunMediaFoundationServiceBroker(
       std::move(receiver), base::BindOnce(&EnsureSandboxedWin));
 }
 
+#if BUILDFLAG(USE_ML)
 auto RunWebNNCompilerService(
     mojo::PendingReceiver<webnn::mojom::WebNNCompilerService> receiver) {
   return std::make_unique<webnn::WebNNCompilerServiceImpl>(std::move(receiver));
 }
+#endif  // BUILDFLAG(USE_ML)
 #endif  // BUILDFLAG(IS_WIN)
 
 #if BUILDFLAG(IS_ANDROID)
@@ -439,7 +443,9 @@ void RegisterMainThreadServices(mojo::ServiceFactory& services) {
 
 #if BUILDFLAG(IS_WIN)
   services.Add(RunMediaFoundationServiceBroker);
+#if BUILDFLAG(USE_ML)
   services.Add(RunWebNNCompilerService);
+#endif  // BUILDFLAG(USE_ML)
 #endif  // BUILDFLAG(IS_WIN)
 
 #if BUILDFLAG(IS_ANDROID)

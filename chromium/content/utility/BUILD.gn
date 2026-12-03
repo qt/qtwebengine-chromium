@@ -152,22 +152,30 @@ jumbo_source_set("utility") {
     ]
   }
 
-  if (!use_ml) {
-    deps -= [
-      "//components/optimization_guide/core:features",
-      "//content/utility/on_device_model:on_device_model_sandbox_init",
-      "//services/on_device_model:on_device_model_service",
-      "//services/on_device_model/public/cpp",
-      "//services/on_device_model/public/mojom",
-    ]
-  }
-
   if (is_win) {
     deps += [
       ":delegate_data",
       "//services/webnn:webnn_service",
       "//services/webnn/public/mojom",
     ]
+  }
+
+  if (!use_ml) {
+    deps -= [
+      "//components/optimization_guide/core:features",
+      "//content/utility/webnn:webnn_sandbox_init",
+      "//content/utility/on_device_model:on_device_model_sandbox_init",
+      "//services/on_device_model:on_device_model_service",
+      "//services/on_device_model/public/cpp",
+      "//services/on_device_model/public/mojom",
+    ]
+
+    if (is_win) {
+      deps -= [
+        "//services/webnn:webnn_service",
+        "//services/webnn/public/mojom",
+      ]
+    }
   }
 }
 

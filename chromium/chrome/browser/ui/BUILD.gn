@@ -5,6 +5,7 @@
 import("//build/config/buildflags_paint_preview.gni")
 import("//build/config/compiler/compiler.gni")
 import("//build/config/features.gni")
+import("//build/config/ml.gni")
 import("//build/config/ozone.gni")
 import("//build/config/ui.gni")
 import("//chrome/browser/buildflags.gni")
@@ -1016,6 +1017,13 @@ static_library("ui") {
     "//chrome/browser/ui/views/file_system_access:impl",
   ]
 
+  if (!use_ml) {
+    deps -= [
+      "//chrome/browser/webnn",
+      "//services/webnn:webnn_switches",
+    ]
+  }
+
   # Desktop-Android-only dependencies.
   if (is_desktop_android) {
     deps += [ "//chrome/browser/ui/android/extensions/windowing/internal" ]
@@ -2018,6 +2026,10 @@ static_library("ui") {
       "//chrome/browser/ui/webui/webnn_internals",
       "//components/page_image_service/mojom:mojo_bindings",
     ]
+
+    if (!use_ml) {
+      public_deps -= [ "//chrome/browser/ui/webui/webnn_internals" ]
+    }
 
     if (use_aura) {
       public_deps += [ "//chrome/browser/ui:overscroll_pref_manager" ]
@@ -5320,6 +5332,9 @@ group("ui_public_dependencies") {
   }
   if (chrome_root_store_cert_management_ui) {
     public_deps += [ "//chrome/browser/resources/certificate_manager:mojom" ]
+  }
+  if (!use_ml) {
+    public_deps -= [ "//services/webnn/public/cpp" ]
   }
 }
 

@@ -158,8 +158,10 @@ void WebNNIntrospectionManagerImpl::EnsureIntrospectionServiceConnection() {
     return;
   }
 
+#if BUILDFLAG(USE_ML)
   gpu_service->BindWebNNServiceIntrospection(
       introspection_service_remote_.BindNewPipeAndPassReceiver());
+#endif
   mojo::PendingRemote<webnn::mojom::WebNNServiceIntrospectionClient> client;
   service_receiver_.Bind(client.InitWithNewPipeAndPassReceiver());
   introspection_service_remote_->SetClient(std::move(client));

@@ -2389,6 +2389,14 @@ jumbo_source_set("browser") {
     ]
   }
 
+  if (!use_ml) {
+    deps -= [ "//third_party/blink/public/mojom/webnn" ]
+    sources -= [
+      "webnn/webnn_introspection_manager_impl.cc",
+      "webnn/webnn_introspection_manager_impl.h",
+    ]
+  }
+
   jumbo_excluded_sources = [
     "webui/web_ui_data_source_impl.cc",
   ]
@@ -2770,6 +2778,9 @@ jumbo_source_set("browser") {
       "IOSurface.framework",
       "UniformTypeIdentifiers.framework",
     ]
+    if (!use_ml) {
+      deps -= [ "//services/webnn/public/cpp" ]
+    }
   } else if (is_ios) {
     sources += [
       "devtools/protocol/native_input_event_builder_ios.mm",
@@ -3073,6 +3084,14 @@ jumbo_source_set("browser") {
       "uiautomationcore.lib",
       "wtsapi32.lib",
     ]
+
+    if (!use_ml) {
+      sources -= [
+        "webnn/webnn_compiler_process_host.cc",
+        "webnn/webnn_compiler_process_host.h",
+      ]
+      deps -= [ "//services/webnn/public/cpp:win" ]
+    }
 
     if (is_qtwebengine) {
        sources -= [ "accessibility/browser_accessibility_state_impl_win.cc" ]

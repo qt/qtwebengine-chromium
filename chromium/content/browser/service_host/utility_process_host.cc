@@ -20,6 +20,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/threading/thread.h"
 #include "build/build_config.h"
+#include "components/ml/buildflags.h"
 #include "components/network_session_configurator/common/network_switches.h"
 #include "components/services/storage/public/mojom/storage_service.mojom.h"
 #include "components/vrp_flags/buildflags.h"
@@ -77,7 +78,9 @@
 #include "media/capture/capture_switches.h"
 #include "services/audio/public/mojom/audio_service.mojom.h"
 #include "services/network/public/mojom/network_service.mojom.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/mojom/webnn_compiler_service.mojom.h"
+#endif
 #include "services/webnn/webnn_switches.h"
 #endif
 
@@ -488,7 +491,7 @@ bool UtilityProcessHost::StartProcess() {
 #endif
   };
   cmd_line->CopySwitchesFrom(browser_command_line, kSwitchNames);
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) && BUILDFLAG(USE_ML)
   // Propagate WebNN-specific switches to the compiler process regardless of
   // sandbox type, since sandbox may be overridden by
   // --disable-webnn-compiler-sandbox.

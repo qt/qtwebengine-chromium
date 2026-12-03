@@ -115,7 +115,9 @@
 #include "content/utility/webnn/webnn_sandbox_init.h"
 #include "sandbox/policy/win/sandbox_warmup.h"
 #include "sandbox/win/src/sandbox.h"
+#if BUILDFLAG(USE_ML)
 #include "services/webnn/public/mojom/webnn_compiler_service.mojom.h"
+#endif  // BUILDFLAG(USE_ML)
 #endif  // BUILDFLAG(IS_WIN)
 
 #if BUILDFLAG(IS_WIN)
@@ -470,6 +472,7 @@ int UtilityMain(MainFunctionParams parameters) {
     base::win::EnableHighDPISupport();
   }
 
+#if BUILDFLAG(USE_ML)
   // WebNN model compilation needs to load the third-party
   // execution-provider preload helper before LowerToken() below drops
   // the token to USER_LOCKDOWN. See content/utility/webnn/
@@ -482,6 +485,7 @@ int UtilityMain(MainFunctionParams parameters) {
   if (utility_sub_type == webnn::mojom::WebNNCompilerService::Name_) {
     CHECK(webnn::PreSandboxInit());
   }
+#endif  // BUILDFLAG(USE_ML)
 
   if (!sandbox::policy::IsUnsandboxedSandboxType(sandbox_type) &&
       sandbox_type != sandbox::mojom::Sandbox::kCdm &&
