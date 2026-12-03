@@ -734,9 +734,11 @@ bool D3DImageBacking::UploadFromMemory(const std::vector<SkPixmap>& pixmaps) {
   AutoLock auto_lock(this);
   DCHECK_EQ(pixmaps.size(), static_cast<size_t>(format().NumberOfPlanes()));
 
+#if BUILDFLAG(USE_DAWN)
   // Flush any previously deferred Graphite commands before uploading to the
   // D3D11 texture to ensure correct ordering.
   FlushGraphiteCommandsIfNeeded();
+#endif
 
   if (use_update_subresource1_ && CanUseUpdateSubresource(pixmaps)) {
     CHECK(texture_d3d11_device_);
@@ -798,9 +800,11 @@ bool D3DImageBacking::UploadFromMemory(const std::vector<SkPixmap>& pixmaps) {
 
 bool D3DImageBacking::CopyToStagingTexture() {
   TRACE_EVENT0("gpu", "D3DImageBacking::CopyToStagingTexture");
+#if BUILDFLAG(USE_DAWN)
   // Flush any previously deferred Graphite commands to ensure the readback
   // doesn't contain stale data.
   FlushGraphiteCommandsIfNeeded();
+#endif
   ID3D11Texture2D* staging_texture = GetOrCreateStagingTexture();
   if (!staging_texture) {
     return false;
@@ -1080,6 +1084,7 @@ void D3DImageBacking::InitPersistentGraphiteDawnAccess(
     persistent_graphite_dawn_access_.reset();
   }
 }
+#endif  // BUILDFLAG(USE_DAWN)
 
 Microsoft::WRL::ComPtr<ID3D12Resource> D3DImageBacking::EnsureD3D12Resource() {
   if (is_texture_unwrapped_for_d3d12_) {
@@ -1101,6 +1106,7 @@ Microsoft::WRL::ComPtr<ID3D12Resource> D3DImageBacking::EnsureD3D12Resource() {
   return d3d12_resource_;
 }
 
+#if BUILDFLAG(USE_DAWN)
 wgpu::Texture D3DImageBacking::GetOrCreateDawnTexture(
     const wgpu::Device device,
     const wgpu::SharedTextureMemory& shared_texture_memory,
@@ -1575,7 +1581,9 @@ bool D3DImageBacking::BeginAccessD3D12(
     bool is_overlay_access) {
   AutoLock auto_lock(this);
 
+#if BUILDFLAG(USE_DAWN)
   FlushGraphiteCommandsIfNeeded();
+#endif
 
   if (!ValidateBeginAccess(write_access)) {
     return false;

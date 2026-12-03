@@ -682,6 +682,7 @@ bool GpuInit::InitializeAndStartSandbox(base::CommandLine* command_line,
 
     base::FilePath module_path;
     if (base::PathService::Get(base::DIR_MODULE, &module_path)) {
+#if BUILDFLAG(SKIA_USE_DAWN)
       // Preload vk_swiftshader.dll when SwiftShader may be needed:
       // - IsSwiftShaderAllowed() covers ANGLE/GL flags like
       //   --enable-unsafe-swiftshader and --use-angle=swiftshader.
@@ -697,6 +698,7 @@ bool GpuInit::InitializeAndStartSandbox(base::CommandLine* command_line,
         base::LoadNativeLibrary(module_path.Append(L"vk_swiftshader.dll"),
                                 nullptr);
       }
+#endif  // BUILDFLAG(SKIA_USE_DAWN)
 
 #if defined(DAWN_USE_BUILT_DXC)
       // TODO(crbug.com/40075751): Preload dxil.dll to avoid loader lock issues
