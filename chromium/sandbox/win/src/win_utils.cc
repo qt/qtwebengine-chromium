@@ -155,7 +155,7 @@ DWORD GetLastErrorFromNtStatus(NTSTATUS status) {
 // the base address of the new process.
 void* GetProcessBaseAddress(HANDLE process) {
   PROCESS_BASIC_INFORMATION process_basic_info = {};
-  NTSTATUS status = GetNtExports()->QueryInformationProcess(
+  NTSTATUS status = ::NtQueryInformationProcess(
       process, ProcessBasicInformation, &process_basic_info,
       sizeof(process_basic_info), nullptr);
   if (STATUS_SUCCESS != status)
