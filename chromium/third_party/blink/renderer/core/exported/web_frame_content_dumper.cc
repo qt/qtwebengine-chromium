@@ -6,6 +6,7 @@
 
 #include "third_party/blink/public/platform/web_string.h"
 #include "third_party/blink/public/web/web_local_frame.h"
+#include "third_party/blink/renderer/core/dom/document.h"
 #include "third_party/blink/renderer/core/editing/serializers/serialization.h"
 #include "third_party/blink/renderer/core/frame/frame_content_as_text.h"
 #include "third_party/blink/renderer/core/frame/local_frame.h"
