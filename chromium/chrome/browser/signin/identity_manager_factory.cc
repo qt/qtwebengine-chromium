@@ -14,8 +14,8 @@
 #if !BUILDFLAG(IS_QTWEBENGINE)
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/image_fetcher/image_decoder_impl.h"
-#endif
 #include "chrome/browser/metrics/profile_metrics_service_factory.h"
+#endif
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/chrome_signin_client_factory.h"
 #include "components/keyed_service/core/keyed_service.h"
@@ -76,7 +76,9 @@ IdentityManagerFactory::IdentityManagerFactory()
 #endif  // BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
 #endif
   DependsOn(ChromeSigninClientFactory::GetInstance());
+#if !BUILDFLAG(IS_QTWEBENGINE)
   DependsOn(ProfileMetricsServiceFactory::GetInstance());
+#endif
   // TODO(crbug.com/40244790): This should declare a dependency to
   // CookieSettingsFactory but this causes a hang for some reason.
 }
@@ -165,7 +167,8 @@ IdentityManagerFactory::BuildServiceInstanceForBrowserContext(
   }
 #endif
 
-#if BUILDFLAG(IS_WIN) && !BUILDFLAG(IS_QTWEBENGINE)
+#if !BUILDFLAG(IS_QTWEBENGINE)
+#if BUILDFLAG(IS_WIN)
   params.reauth_callback =
       base::BindRepeating(&signin_util::ReauthWithCredentialProviderIfPossible,
                           base::Unretained(profile));
@@ -173,6 +176,7 @@ IdentityManagerFactory::BuildServiceInstanceForBrowserContext(
 
   params.profile_metrics_service =
       ProfileMetricsServiceFactory::GetForProfile(profile);
+#endif  // !BUILDFLAG(IS_QTWEBENGINE)
 
   std::unique_ptr<signin::IdentityManager> identity_manager =
       signin::BuildIdentityManager(&params);

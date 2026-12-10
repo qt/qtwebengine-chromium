@@ -88,9 +88,11 @@ class PushMessagingNotificationManager {
                                                   user_visible_only_bypass);
   }
 
+#if !BUILDFLAG(IS_QTWEBENGINE)
   void SetBudgetClockForTesting(std::unique_ptr<base::Clock> clock) {
     budget_database_.SetClockForTesting(std::move(clock));
   }
+#endif
 
  private:
   FRIEND_TEST_ALL_PREFIXES(PushMessagingNotificationManagerTest, IsTabVisible);
