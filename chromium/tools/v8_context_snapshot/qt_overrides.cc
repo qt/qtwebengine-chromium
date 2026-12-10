@@ -29,7 +29,7 @@ std::unique_ptr<OSExchangeDataProvider>
 OSExchangeDataProviderFactory::CreateProvider() {
   return nullptr;
 }
-bool ResourceBundle::LocaleDataPakExists(std::string_view locale, Gender) {
+bool ResourceBundle::LocaleDataPakExists(const base::i18n::LanguageTag&, Gender) {
   return false;
 }
 std::string ResourceBundle::LoadLocaleResources(const std::string& pref_locale,
