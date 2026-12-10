@@ -7,6 +7,8 @@
 
 #include "third_party/rust/cxx/v1/cxx.h"
 
+#include <memory>
+
 namespace data_decoder::xml {
 
 class Node;

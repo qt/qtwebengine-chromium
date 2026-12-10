@@ -5,6 +5,7 @@
 #include "content/public/browser/bluetooth_delegate.h"
 
 #include "third_party/blink/public/common/bluetooth/web_bluetooth_device_id.h"
+#include "third_party/blink/public/mojom/bluetooth/web_bluetooth.mojom.h"
 
 namespace content {
 
