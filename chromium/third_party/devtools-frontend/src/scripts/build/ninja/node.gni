@@ -25,6 +25,7 @@ template("node_action") {
       devtools_location_prepend + "scripts/build/ninja/write-if-changed.js",
     ]
 
+    if (!is_qtwebengine) {
     if (host_os == "linux") {
       inputs += [ "//third_party/node/linux/node-linux-x64/bin/node" ]
     } else if (host_os == "win") {
@@ -35,6 +36,7 @@ template("node_action") {
       } else {
         inputs += [ "//third_party/node/mac/node-darwin-x64/bin/node" ]
       }
+    }
     }
 
     args = [ rebase_path(_full_script_location, root_build_dir) ] + invoker.args
