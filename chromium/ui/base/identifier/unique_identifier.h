@@ -5,6 +5,7 @@
 #ifndef UI_BASE_IDENTIFIER_UNIQUE_IDENTIFIER_H_
 #define UI_BASE_IDENTIFIER_UNIQUE_IDENTIFIER_H_
 
+#include <cstdint>
 #include <ostream>
 #include <set>
 #include <string>

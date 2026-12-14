@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include <memory>
+#include <optional>
 
 #include "net/base/load_timing_info.h"
 #include "net/base/net_export.h"
