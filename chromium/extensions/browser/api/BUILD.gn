@@ -96,9 +96,6 @@ group("api_implementations") {
     }
     if (is_qtwebengine) {
       public_deps -= [
-        "//extensions/browser/api/bluetooth",
-        "//extensions/browser/api/bluetooth_low_energy",
-        "//extensions/browser/api/bluetooth_socket",
         "//extensions/browser/api/feedback_private",
       ]
     }

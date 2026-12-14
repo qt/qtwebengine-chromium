@@ -121,10 +121,6 @@ if (enable_extensions) {
   }
   if (is_qtwebengine) {
     extensions_api_schema_files_ -= [
-      "bluetooth.webidl",
-      "bluetooth_low_energy.webidl",
-      "bluetooth_private.idl",
-      "bluetooth_socket.webidl",
       "feedback_private.webidl",
     ]
   }
