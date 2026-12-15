@@ -479,7 +479,9 @@ def GetPurlFromUrl(url, version):
     return None
   purl_type = URL_HOST_TO_PURL_TYPE[match.group(1).lower()]
   namespace = match.group(2).lower()
-  name = match.group(3).lower().removesuffix('.git')
+  name = match.group(3).lower()
+  if name.endswith('.git'):
+      name = name[:-len('.git')]
   return f'pkg:{purl_type}/{namespace}/{name}@{version}'
 
 
