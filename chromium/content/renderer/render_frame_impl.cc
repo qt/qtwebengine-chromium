@@ -4509,20 +4509,17 @@ void RenderFrameImpl::DidChangeSelection(bool is_empty_selection,
         frame_->GetInputMethodController() &&
         frame_->GetInputMethodController()->IsEditContextActive() &&
         base::FeatureList::IsEnabled(features::kEditContextSelectionSync);
+
     if (!is_editcontext_active) {
-      return;
+      // Do not update text input state unnecessarily when text selection remains
+      // empty.
+      if (is_empty_selection && selection_text_.empty())
+        return;
+
+      // Ignore selection change of text replacement triggered by IME composition.
+      if (GetLocalRootWebFrameWidget()->ImeCompositionReplacement())
+        return;
     }
-  }
-
-  if (!user_initiated) {
-    // Do not update text input state unnecessarily when text selection remains
-    // empty.
-    if (is_empty_selection && selection_text_.empty())
-      return;
-
-    // Ignore selection change of text replacement triggered by IME composition.
-    if (GetLocalRootWebFrameWidget()->ImeCompositionReplacement())
-      return;
   }
 
   // UpdateTextInputState should be called before SyncSelectionIfRequired.
