@@ -27,11 +27,15 @@ _REPOSITORY_ROOT = os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(_REPOSITORY_ROOT, 'build'))
 import action_helpers
-import find_depot_tools
 
-find_depot_tools.add_depot_tools_to_path()
+try:
+  import find_depot_tools
 
-import metadata.fields.custom.license_allowlist as depot_tools_allowlist
+  find_depot_tools.add_depot_tools_to_path()
+
+  import metadata.fields.custom.license_allowlist as depot_tools_allowlist
+except ImportError:
+  depot_tools_allowlist = None
 
 METADATA_FILE_NAMES = frozenset({
     "README.chromium", "README.crashpad", "README.v8", "README.pdfium",
@@ -1292,6 +1296,8 @@ def GenerateLicenseFileCsv(metadatas: List[Dict[str, Any]],
       is_open_source = _IsSafeForReciprocal(dep_dir)
 
     try:
+      if depot_tools_allowlist is None:
+        raise RuntimeError("depot_tools is not available")
       status = depot_tools_allowlist.get_license_validation_status(
           m.get("License"),
           readme_dir,
